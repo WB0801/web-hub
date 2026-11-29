@@ -75,3 +75,15 @@ node tools/stage312/playback.mjs
 审阅包的 `review/prior-archive.json` 列出从 V3.1.1 审阅包原样沿用的大型素材和测试档，以及每个相对路径的 SHA-256。若从 ZIP 复现，解压后按这些路径补齐素材和数据。整页性能测试还需要包含 `3da8035` 的 Git 检出。
 
 在正式 V3.0.0 的发布提交上运行线上文件摘要核验。压缩优化分支的候选 HTML 与在线文件的摘要不同，线上状态验证以发布提交为准。
+
+## V3.1.3 构建回归
+
+日常执行 `npm run build`、`npm run build:check`、`npm test`。构建测试包含连续生成、独立 ESM 与经典绑定往返、无效模板输入及过期文件拒绝。提交前检查构建清单，并在首次抽取时按 Git 对象而非不同换行符的工作区副本核对基准。具体入口见 [构建规范](build.md)。
+
+本轮专项从游戏目录运行。性能采样应独占设备，建队和跨标签可在其他时间复现。工具输出写入 `.artifacts/stage313/`。
+
+```shell
+node tools/stage313/profile.mjs
+node tools/stage313/foundation-audit.mjs
+node tools/stage313/cross-tab.mjs
+```

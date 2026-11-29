@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "algorithm": "sha256",
+  "sources": {
+    "src/game.template.html": "78478f23959e3e074c7d524687d7bd8c8dc7ba6f94c347396b9d7f95e90413fd",
+    "src/sdz250.js": "6564ffab622e4f01824c222d63eb00277ae85ba4c123d01e488254aca989bc29"
+  },
+  "outputs": {
+    "index.html": "5ef2f5eaa0933af362a8a0094ce9b25676d6e4d7f9d09e7ded18248faa5b9dec"
+  }
+}

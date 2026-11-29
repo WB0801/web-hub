@@ -1,0 +1,109 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Script } from 'node:vm';
+
+const paths = {
+  template: 'src/game.template.html',
+  codec: 'src/sdz250.js',
+  html: 'index.html',
+  manifest: 'build-manifest.json'
+};
+const codecNames = ['utf8Encode250', 'utf8Decode250', 'pack250', 'unpack250'];
+const exportLine = 'export { ' + codecNames.join(', ') + ' };\n';
+const codecDeclaration = new RegExp('^function (' + codecNames.join('|') + ')\\s*\\(', 'gm');
+export const marker = '/* @build:sdz250 */\n';
+const sha256 = value => createHash('sha256').update(value, 'utf8').digest('hex');
+
+function validateText(text, path) {
+  if (text.startsWith('\ufeff') || text.includes('\r') || !text.endsWith('\n')) {
+    throw Error(path + ' must be UTF-8 without BOM, with LF line endings and a final newline');
+  }
+}
+
+export function renderGame(template, codec) {
+  validateText(template, paths.template);
+  validateText(codec, paths.codec);
+  const pieces = template.split(marker);
+  if (pieces.length !== 2) throw Error('Codec marker must occur exactly once');
+  if ([...template.matchAll(codecDeclaration)].length) throw Error('Template already declares a codec function');
+  if (!codec.endsWith(exportLine)) throw Error('Codec module must end with the declared export line');
+  const classic = codec.slice(0, -exportLine.length);
+  const declarations = [...classic.matchAll(codecDeclaration)].map(match => match[1]);
+  if (declarations.join(',') !== codecNames.join(',')) throw Error('Codec declarations are missing, duplicated or out of order');
+
+  const html = pieces.join(classic);
+  const scriptStart = pieces[0].lastIndexOf('<script>');
+  const scriptEnd = pieces[1].indexOf('</script>');
+  if (scriptStart === -1 || scriptEnd === -1 || pieces[0].lastIndexOf('</script>') > scriptStart) {
+    throw Error('Codec marker must be inside the classic script');
+  }
+  if (/<\/script[\s>]/i.test(classic)) throw Error('Codec cannot contain an HTML script terminator');
+  new Script(pieces[0].slice(scriptStart + '<script>'.length) + classic + pieces[1].slice(0, scriptEnd),
+    { filename: paths.html });
+
+  return {
+    html,
+    manifest: {
+      schema: 1,
+      algorithm: 'sha256',
+      sources: { [paths.template]: sha256(template), [paths.codec]: sha256(codec) },
+      outputs: { [paths.html]: sha256(html) }
+    }
+  };
+}
+
+async function equalFile(path, expected) {
+  try { return expected.equals(await readFile(path)); }
+  catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
+async function replaceFile(path, content) {
+  const temp = path + '.' + randomUUID() + '.tmp';
+  try {
+    await writeFile(temp, content, { flag: 'wx' });
+    await rename(temp, path);
+  } finally {
+    await unlink(temp).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+  }
+}
+
+export async function buildGame(project, { check = false } = {}) {
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const [template, codec] = await Promise.all([paths.template, paths.codec]
+    .map(async name => decoder.decode(await readFile(resolve(project, name)))));
+  const { html, manifest } = renderGame(template, codec);
+  const outputs = [
+    [paths.html, Buffer.from(html)],
+    [paths.manifest, Buffer.from(JSON.stringify(manifest, null, 2) + '\n')]
+  ];
+  const stale = [];
+  for (const [name, bytes] of outputs) {
+    const path = resolve(project, name);
+    if (await equalFile(path, bytes)) continue;
+    if (check) stale.push(name);
+    else await replaceFile(path, bytes);
+  }
+  if (stale.length) throw Error('Generated files are stale: ' + stale.join(', ') + '. Run npm run build.');
+  return manifest;
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try {
+    const args = process.argv.slice(2);
+    if (args.length > 1 || (args.length && args[0] !== '--check')) {
+      throw Error('Usage: node tools/build.mjs [--check]');
+    }
+    const manifest = await buildGame(fileURLToPath(new URL('../', import.meta.url)), { check: args.length === 1 });
+    console.log('index.html sha256 ' + manifest.outputs['index.html']);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

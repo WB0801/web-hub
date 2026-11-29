@@ -5,9 +5,11 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
+    "build": "node tools/build.mjs",
+    "build:check": "node tools/build.mjs --check",
     "dev": "node tools/preview.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "test:static": "node --test tests/static.test.mjs",
+    "test:static": "node --test tests/build.test.mjs tests/static.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   },
   "devDependencies": { "playwright-core": "1.62.1" }
