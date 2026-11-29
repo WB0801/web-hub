@@ -2,10 +2,10 @@
   "schema": 1,
   "algorithm": "sha256",
   "sources": {
-    "src/game.template.html": "d8751cbb38c7ff1d1ec55148eb9d62cc07e487765b64cdef2b059a0b3917dca2",
+    "src/game.template.html": "4d6fc39817c9cc7f162555c89b724156149fea35340de02e799d5cd45269ca4e",
     "src/sdz250.js": "6564ffab622e4f01824c222d63eb00277ae85ba4c123d01e488254aca989bc29"
   },
   "outputs": {
-    "index.html": "b7dcab9d1ae7ae50a148cfdcae763b3a3324e07867a1f55c44d3db6aff5e79c6"
+    "index.html": "4704684e01ff2f8a911f2ed32316fec5c305cc57d8e542402ef641f4c1018570"
   }
 }

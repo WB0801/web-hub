@@ -1833,6 +1833,7 @@ function markSaveConflict314(){
  cancelAnimationFrame(run.raf);
  run.playing=false;run.quick=false;run.last=0;
  silence240();
+ document.getElementById("foundSaveWarning314")?.remove();
  showSaveConflict314();
  updateUI289();
 }
@@ -1900,7 +1901,7 @@ resetGame=function(){if(!confirm('确定重新开始？当前存档和周初恢�
 createGame=function(data,seed=Date.now()){backupWeek19=-1;recoveryNotice19='';BASE19.createGame(data,seed)};
 function toggleGuide19(){S.guide19Hidden=!S.guide19Hidden;save();render()}
 function help19(){return `<div class="help19"><details open><summary>01 · 从一名球员开始</summary><p>先在训练页配置每周至多5个训练日，选择强度和专项指导；计划会自动沿用。在赛事中心查看地方单打赛历、报名，然后推进本周。首个冠军后进入俱乐部创建页，确认后正式建队。</p></details><details><summary>02 · 看球与战术</summary><p>赛前制定战术，随后自动比赛。第一、二局结束及决胜局领先方先到8分时可以调整。15分三局两胜，14平后领先2分获胜，20平后第21分结束。可暂停、倍速或快进；快进仍使用逐拍比赛引擎。</p></details><details><summary>03 · 训练、技能与疲劳</summary><p>等级是综合技术概括，专项能力决定打法。技能通过训练和经验习得。可在训练页选择长期培养方向，并应用个性化建议。潜力决定成长上限，高强度训练会消耗体能；低体能容易受伤。后期高属性提升逐渐放缓。</p></details><details><summary>04 · 组队与双打</summary><p>首冠后招募球员并注册五项阵容，每项最多3名或3组。允许跨项但体能共享。双打在攻防状态改变时自动轮转；教练选择发接发、落点和战术倾向，而非强制固定站位。</p></details><details><summary>05 · 个人赛与团体赛</summary><p>个人赛按资格报名，每站每项可派一人或一组。国内排名取52周最佳6站，世界排名取最佳10站，总决赛按当季巡回赛积分选拔。俱乐部竞技声望由球员积分里程碑提高。每年两次团体杯，使用与个人赛相同的报名入口，每站独立确认阵容（至少3项）。依序进行混双、男单、女单、男双、女双，先胜3项即结束。缺员项目判弃权，开赛时健康阵容不足三项则不能参赛。</p></details><details><summary>06 · 经营与职业生涯</summary><p>收入包括基础资助、赞助、代言、商品及赛事奖金。训练、薪资和差旅均需资金。代言会占训练日，避免过度扩张。经营总览提供8周现金预测与合约提醒。球员会老化、受伤、退役，记得续约并培养新人。</p></details><details><summary>07 · 存档与版本</summary><p>本游戏自动保存于浏览器。每个安全周初另存一个恢复点，失败时不会覆盖主存档。定期导出JSON，换浏览器或文件位置时导入。存档采用无损压缩，导出仍为普通JSON。空间不足时可能仅保留主档，请定期备份；更新前保存并校验存档。装备暂不开放；现实资格规则、电脑赛事与转会采用游戏化简化。</p></details></div>`}
-function guideCard19(){if(!S||S.guide19Hidden||view!=='home')return '';let title,desc,action,steps;if(!S.club){steps=['建立球员','安排训练','报名地方赛','挑战首冠'];let i=S.tournament?3:S.entered?2:S.week>1?1:0;title=['第一步 · 制定训练计划','第二步 · 报名地方赛事','第三步 · 推进到比赛周','第四步 · 完成赛事'][i];desc=['先了解球员特点，选择专项训练；默认计划也可以直接使用。','在赛事中心选择地方赛报名，随后推进周次。','训练计划自动沿用；到赛事周会进入签表。','赛前配置战术，观看比赛并在调整点指挥。'][i];action=i===0?btn('训练计划',"go('training')",'primary small'):i===1||i===3?btn('赛事中心',"go('events')",'primary small'):btn('推进本周','advanceWeek()','primary small');steps=steps.map((x,j)=>`<span class="${j===i?'current':j<i?'done':''}">${j+1}. ${x}</span>`).join('')}else{if(S.week>(S.club.life17?.opened??S.week)+12)return '';let i=S.club.roster.length<2?0:Object.keys(line14()).length<3?1:2;title=['球队成立 · 招募第一位搭档','建立参赛阵容','开始规划球队赛季'][i];desc=['首冠资金是建队预算，不是无限资金。优先招募一名互补球员。','在阵容页建立双打组合，并在赛事中心设置团体赛出场阵容。','先检查预算及赛历，再决定赞助、训练和参赛。'][i];action=btn(['球员招募','球队阵容','赛事中心'][i],['go(\'market\')','go(\'roster\')','go(\'events\')'][i],'primary small');steps=''}return `<section class="guide19"><div class="between"><h2>${title}</h2>${btn('隐藏引导','toggleGuide19()','small')}</div>${steps?`<div class="steps19">${steps}</div>`:''}<p>${desc}</p><div class="flex wrap">${action}${btn('完整玩法指南',"go('settings');document.getElementById('help19')?.scrollIntoView()",'small')}</div></section>`}
+function guideCard19(){if(!S||foundingPending314===S||S.guide19Hidden||view!=='home')return '';let title,desc,action,steps;if(!S.club){steps=['建立球员','安排训练','报名地方赛','挑战首冠'];let i=S.tournament?3:S.entered?2:S.week>1?1:0;title=['第一步 · 制定训练计划','第二步 · 报名地方赛事','第三步 · 推进到比赛周','第四步 · 完成赛事'][i];desc=['先了解球员特点，选择专项训练；默认计划也可以直接使用。','在赛事中心选择地方赛报名，随后推进周次。','训练计划自动沿用；到赛事周会进入签表。','赛前配置战术，观看比赛并在调整点指挥。'][i];action=i===0?btn('训练计划',"go('training')",'primary small'):i===1||i===3?btn('赛事中心',"go('events')",'primary small'):btn('推进本周','advanceWeek()','primary small');steps=steps.map((x,j)=>`<span class="${j===i?'current':j<i?'done':''}">${j+1}. ${x}</span>`).join('')}else{if(S.week>(S.club.life17?.opened??S.week)+12)return '';let i=S.club.roster.length<2?0:Object.keys(line14()).length<3?1:2;title=['球队成立 · 招募第一位搭档','建立参赛阵容','开始规划球队赛季'][i];desc=['首冠资金是建队预算，不是无限资金。优先招募一名互补球员。','在阵容页建立双打组合，并在赛事中心设置团体赛出场阵容。','先检查预算及赛历，再决定赞助、训练和参赛。'][i];action=btn(['球员招募','球队阵容','赛事中心'][i],['go(\'market\')','go(\'roster\')','go(\'events\')'][i],'primary small');steps=''}return `<section class="guide19"><div class="between"><h2>${title}</h2>${btn('隐藏引导','toggleGuide19()','small')}</div>${steps?`<div class="steps19">${steps}</div>`:''}<p>${desc}</p><div class="flex wrap">${action}${btn('完整玩法指南',"go('settings');document.getElementById('help19')?.scrollIntoView()",'small')}</div></section>`}
 render=function(){BASE19.render();let main=document.getElementById('main');if(!S){if(recoveryNotice19)document.querySelector('.setupform')?.insertAdjacentHTML('afterbegin',`<div class="guide19 warn19">${esc(recoveryNotice19)}</div>`);return}if(main&&view==='home'){let guide=guideCard19();if(guide)main.querySelector('.pagehead')?.insertAdjacentHTML('afterend',guide);if(S.club&&budget16().net<0&&!busy()){let q=budget16(),weeks=S.cash>0?Math.floor(S.cash/-q.net):0;if(weeks<16)main.querySelector('.pagehead')?.insertAdjacentHTML('afterend',`<section class="guide19 warn19"><b>资金预警</b><p>预计固定周赤字 ${money(-q.net)}，按目前资金约可维持 ${weeks} 周（不含赛事收入）。</p>${btn('查看预算',"go('business')",'small')}</section>`)}}if(main&&recoveryNotice19){main.insertAdjacentHTML('afterbegin',`<section class="guide19 warn19">${esc(recoveryNotice19)}</section>`);recoveryNotice19=''}if(main&&saveError)main.insertAdjacentHTML('afterbegin','<section class="guide19 warn19">自动存档失败，请立即前往设置导出JSON存档。</section>')};
 settingsPage=function(){let out=BASE19.settingsPage(),d=readSave19(BACKUP19);if(d&&S&&!sameCareer300(S,d))d=null;let add=panel('周初恢复点',`<p class="save19">${d?'可用恢复点：第 '+d.week+' 周（V'+esc(d.version)+'）':'暂无恢复点；下次安全周初自动建立。'} · 主存档${saveError?'写入失败':'已启用'}${backupLimited276?' · 恢复点可能较旧或不可用':''}</p><div class="flex wrap">${btn('导出恢复点','exportRecovery19()','small',!d)}${btn('恢复该进度','restoreRecovery19()','small',!d)}${btn(S.guide19Hidden?'重新显示首页引导':'隐藏首页引导','toggleGuide19()','small')}</div>`)+`<section class="panel" id="help19"><h2>游戏百科 · 新手指南</h2>${help19()}</section>`;return out.replace('</div>\n','</div>\n')+add};
 
@@ -3418,7 +3419,52 @@ function awayPanel240(){if(!S?.club)return "";let a=awayIdentity240(),b=window.b
 function needsClub240(){return !!S?.champion&&!S.club&&!S.tournament&&!S.match}
 function draft240(){if(!needsClub240())return null;let brand=window.brandKit240;if(!S.clubDraft240){let c=Object.hasOwn(COUNTRY219,S.player.country219)?S.player.country219:"";S.clubDraft240={name:S.player.name+"羽球俱乐部",short:"",country:c,region:S.player.region240||"",home:brand.normalize({color:"#155743",crest:"羽毛球",accent:"#e6ba66"}),away:brand.normalize({color:"#f5f5ee",crest:"羽毛球",accent:"#155743"})};save()}return S.clubDraft240}
 function validateDraft240(d){return !!d&&typeof d.name==="string"&&d.name.trim().length>=2&&d.name.trim().length<=25&&typeof d.short==="string"&&/^[A-Za-z0-9\u4e00-\u9fff]{2,8}$/.test(d.short.trim())&&Object.hasOwn(COUNTRY219,d.country)&&typeof d.region==="string"&&d.region.trim().length>=1&&d.region.trim().length<=30&&d.home?.color!==d.away?.color}
-function found240(){if(!needsClub240())return false;let d=draft240();if(!validateDraft240(d)){notify("请填写名称、2至8字简称、国家及地区，并区分主客场主色");return false}d.name=d.name.trim();d.short=d.short.trim().toUpperCase();d.region=d.region.trim();d.confirmed=true;save();initClub();if(!S.club){d.confirmed=false;save();return false}view="home";save();render();notify("俱乐部正式成立！");return true}
+let foundingPending314=null;
+function refreshFoundSaveWarning314(){
+ const existing=document.getElementById("foundSaveWarning314");
+ if(foundingPending314!==S)foundingPending314=null;
+ if(!foundingPending314||saveSafety314.conflict){existing?.remove();return}
+ if(existing)return;
+ const warning=document.createElement("section");
+ warning.id="foundSaveWarning314";
+ warning.className="guide19 warn19";
+ warning.setAttribute("aria-label","建队保存");
+ Object.assign(warning.style,{position:"fixed",left:"50%",transform:"translateX(-50%)",bottom:"max(12px, env(safe-area-inset-bottom))",width:"min(38rem, calc(100% - 24px))",zIndex:"1000",boxShadow:"var(--shadow)",color:"var(--ink)"});
+ warning.innerHTML='<h2 role="alert">俱乐部尚未确认保存</h2><p>本页保留完整建队进度。可先导出，或腾出空间后重试。重新载入会读取浏览器中的存档。</p><div class="flex wrap"><button class="small primary" type="button" onclick="retryFoundSave314()">重试保存</button><button class="small" type="button" onclick="exportMemory314()">导出本页进度</button><button class="small" type="button" onclick="reloadFoundSave314()">重新载入</button></div>';
+ document.body.append(warning);
+}
+const renderBeforeFoundWarning314=render;
+render=function(){const result=renderBeforeFoundWarning314();refreshFoundSaveWarning314();return result};
+function reloadFoundSave314(){
+ if(foundingPending314===S&&confirm("重新载入会丢弃本页尚未保存的进度。确定重新载入？"))location.reload();
+}
+function confirmFoundSave314(){
+ const persisted=save()&&checkSaveBaseline314();
+ foundingPending314=persisted?null:S;
+ render();
+ if(persisted)notify("俱乐部正式成立！");
+ else if(!saveSafety314.conflict)notify("建队进度未确认保存");
+ return persisted;
+}
+function retryFoundSave314(){
+ if(!S?.club||foundingPending314!==S)return false;
+ return confirmFoundSave314();
+}
+function found240(){
+ if(!needsClub240()||!checkSaveBaseline314())return false;
+ const d=draft240();
+ if(!validateDraft240(d)){notify("请填写名称、2至8字简称、国家及地区，并区分主客场主色");return false}
+ d.name=d.name.trim();
+ d.short=d.short.trim().toUpperCase();
+ d.region=d.region.trim();
+ d.confirmed=true;
+ save();
+ if(saveSafety314.conflict)return false;
+ initClub();
+ if(!S.club){d.confirmed=false;save();return false}
+ view="home";
+ return confirmFoundSave314();
+}
 function field240(k,v){if(!needsClub240()||!["name","short","country","region"].includes(k))return;let d=draft240();if(k==="country"&&v!==''&&!Object.hasOwn(COUNTRY219,v))return;d[k]=String(v).slice(0,k==="name"?25:k==="short"?8:30);save();refreshFound240()}
 function kit240(side,k,v){if(!needsClub240()||!["home","away"].includes(side))return;let d=draft240(),b=window.brandKit240;if(!Object.hasOwn(d[side],k))return;d[side]=b.normalize({...d[side],[k]:v});if(side==="home"&&["shape","crest","crestColor","symbolColor","trim"].includes(k))d.away=b.normalize({...d.away,[k]:v});save();refreshFound240()}
 function previewFound240(){let d=draft240(),b=window.brandKit240;return '<div class="found240crest">'+crest18(d.home)+'<h2>'+esc(d.name||"未命名俱乐部")+'</h2><p>'+esc(d.short||"CLUB")+' · '+(d.country?flag219(d.country,true)+" "+esc(COUNTRY219[d.country]):"未选择国家")+' '+esc(d.region)+'</p></div><div class="found240kits"><div>'+b.jersey(d.home)+'<small>主场球衣</small></div><div>'+b.jersey(d.away)+'<small>客场球衣</small></div></div>'}
