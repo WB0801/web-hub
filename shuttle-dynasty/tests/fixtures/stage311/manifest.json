@@ -1,0 +1,116 @@
+{
+  "browser": "158.0.8127.37",
+  "fixedTime": "2024-01-08T12:00:00Z",
+  "fixtures": [
+    {
+      "file": "v2.5-compressed.json.gz",
+      "revision": "f69a7b20fa24cf878b43b918244124d84590c6fe",
+      "construction": "真实 V2.5.0 迁移原 V1.9 W10 档并调用 save，保留真实 SDZ250 值",
+      "week": 10,
+      "version": "2.5.0",
+      "teams": 60,
+      "units": 541948,
+      "bytes": 548542,
+      "sha256": "bac0ea30cbcf9438d59677619646b9ce7781d233a722e568f68006c4f41d1ff5"
+    },
+    {
+      "file": "v2.5-compressed.packed.txt.gz",
+      "revision": "f69a7b20fa24cf878b43b918244124d84590c6fe",
+      "construction": "真实 V2.5.0 迁移原 V1.9 W10 档并调用 save，保留真实 SDZ250 值",
+      "week": 10,
+      "version": "2.5.0",
+      "teams": 60,
+      "units": 76947,
+      "bytes": 213861,
+      "sha256": "76c1eda1d02a69a154aecff9b419ba2021d3b9cfcca957a4ad1f7aeb58046f15"
+    },
+    {
+      "file": "v2.9-team-live.json.gz",
+      "revision": "ce1786196fb7a115761033b98e6ee2ee0a0d535c",
+      "construction": "由 V2.9.5 迁移 W10 俱乐部，设置到下一团体赛周，真实选择五项/确认报名/计划/排队/启动/局间；跳周为边界构造",
+      "week": 18,
+      "version": "2.9.5",
+      "teams": 120,
+      "units": 5769543,
+      "bytes": 6408496,
+      "sha256": "dc8b233fbe8c515e44aa76042d5db6bb3138690e17c56293d3470c08a8c3114c"
+    },
+    {
+      "file": "v2.9-team-live.packed.txt.gz",
+      "revision": "ce1786196fb7a115761033b98e6ee2ee0a0d535c",
+      "construction": "由 V2.9.5 迁移 W10 俱乐部，设置到下一团体赛周，真实选择五项/确认报名/计划/排队/启动/局间；跳周为边界构造",
+      "week": 18,
+      "version": "2.9.5",
+      "teams": 120,
+      "units": 664747,
+      "bytes": 1883573,
+      "sha256": "09d1d7b4b5014029539d19e34339d391a1d8b38ddc478b366bacd2f38363dc62"
+    },
+    {
+      "file": "cross-season-before.json.gz",
+      "revision": "81d264ad874463b803238262848c61ac9456b9f1",
+      "construction": "V3.0.0 迁移后设置到 W52，供年度边界回归；非从 W10 连续游玩",
+      "week": 52,
+      "version": "3.0.0",
+      "teams": 120,
+      "units": 5744137,
+      "bytes": 6382542,
+      "sha256": "8278fc2d3054cb985cd7b30664f256c341235aa9a0646df528c0d6664479f82e"
+    },
+    {
+      "file": "cross-season-before.packed.txt.gz",
+      "revision": "81d264ad874463b803238262848c61ac9456b9f1",
+      "construction": "V3.0.0 迁移后设置到 W52，供年度边界回归；非从 W10 连续游玩",
+      "week": 52,
+      "version": "3.0.0",
+      "teams": 120,
+      "units": 658769,
+      "bytes": 1866531,
+      "sha256": "3dd12298d1bbe79c77815c120f5bca848c11bdd1a2213cd421b22b0da5ecd311"
+    },
+    {
+      "file": "cross-season-after.json.gz",
+      "revision": "81d264ad874463b803238262848c61ac9456b9f1",
+      "construction": "从 cross-season-before 真实 finish14 进入 W53",
+      "week": 53,
+      "version": "3.0.0",
+      "teams": 120,
+      "units": 4918898,
+      "bytes": 5289201,
+      "sha256": "4edac1905d266d33e9794ee4417112829e27af90bee73bc85d129a8c2cf22b3c"
+    },
+    {
+      "file": "cross-season-after.packed.txt.gz",
+      "revision": "81d264ad874463b803238262848c61ac9456b9f1",
+      "construction": "从 cross-season-before 真实 finish14 进入 W53",
+      "week": 53,
+      "version": "3.0.0",
+      "teams": 120,
+      "units": 676381,
+      "bytes": 1902991,
+      "sha256": "f47a4dcf4731ffa7a464038cdddc3a6c9891d0c1bdde8776472f662959aebd09"
+    },
+    {
+      "file": "long-career.json.gz",
+      "revision": "81d264ad874463b803238262848c61ac9456b9f1",
+      "construction": "从 W53 连续 104 次真实 settle16/finish14 到 W157，未报名赛事；含发展、年度老化/补员和账本",
+      "week": 157,
+      "version": "3.0.0",
+      "teams": 120,
+      "units": 4785906,
+      "bytes": 5136028,
+      "sha256": "ee316d58fc81f9d8540d6f8d011d6038b8ff81c20f86e06e9d6cebb059090531"
+    },
+    {
+      "file": "long-career.packed.txt.gz",
+      "revision": "81d264ad874463b803238262848c61ac9456b9f1",
+      "construction": "从 W53 连续 104 次真实 settle16/finish14 到 W157，未报名赛事；含发展、年度老化/补员和账本",
+      "week": 157,
+      "version": "3.0.0",
+      "teams": 120,
+      "units": 670771,
+      "bytes": 1884836,
+      "sha256": "a78b3df80956208e0a19d54ba8fe618d4fab45e17892b32f4fcd2df1895ad81c"
+    }
+  ]
+}

@@ -34,3 +34,28 @@ Windows 自动寻找 Chrome/Edge。其他平台可设置 `BROWSER_EXECUTABLE` �
 **独立复核。** 在有历史提交的克隆中，`node tests/saves-legacy.mjs` 可用 V1.9 重生成样本，核对 [摘要](saves.md)。线上只读核查用 `node tools/check-live.mjs`，需要互联网、Git 和临时浏览器。它比较此分支 HEAD 的三个发布文件、检查八项语音缓存并断网重载；正式版本变更后应在对应发布提交上执行。
 
 **判定方法。** 每次报告提交、浏览器版本、视口与触屏设置、操作、通过/失败/TODO 和未验证设备。保留首个失败的堆栈、输入档和截图。截图随随机对手变化，断言使用行为与边界。根页面无横溢不能证明表格内部可滚动或每个浮层可达。手机视口测试使用桌面 Chromium；实体 Android/iOS、WebKit、主屏启动、系统手势、虚拟键盘及实际听感单列验收。主要分支整套串行回归，性能采样期间避免并行运行其他测试。
+
+## V3.1.1 回归与性能复现
+
+工程阶段编号与游戏发布版本分别记录，本阶段测试原版 V3.0.0。以下命令从游戏目录运行。
+
+```shell
+node tests/stage311-fixtures.mjs
+node --test --test-concurrency=1 tests/*.test.mjs
+node tools/profile-save.mjs
+node tools/profile-summary.mjs
+node tools/profile-save.mjs --long-career-comparison
+node tools/profile-summary.mjs --long-career-comparison
+```
+
+历史样本生成器需要完整 Git 历史和两个固定历史提交。日常回归使用已入库样本，可在缺少历史对象的源码包中运行。样本清单记录 gzip 内容摘要、实际版本与周次；压缩主档和明文 JSON 分别保存。人工设置赛周、年龄或比分的测试要保留构造说明；连续推进的周数另行注明。
+
+比赛基线覆盖五项目与五种种子，独立 golden 文件记录稳定结果。更新 golden 前先解释任何比分、终局种子或统计差异，提交审核。边界用例可直接调用原规则函数，报告中需说明动画及界面覆盖来自哪些独立测试。
+
+性能工具使用隔离 Chrome。钩子计时与无钩子动作分开运行；同一段含子调用的时间不可重复加总。用 Long Tasks 和 rAF 观察实际浏览器主线程，每条动作记录采样时长、回合/保存数量、错误和状态变化。LocalStorage 调用返回耗时只代表同步 API 开销，磁盘落盘由浏览器管理。分位数随 JIT、后台负载与平台改变，原始样本随包交付，优化前后需同机同档重跑。测试期间关闭其他压测。
+
+观赛默认每倍率 12 秒。本阶段团体赛主轮在 PowerShell 以 `$env:PROFILE_PLAY_MS='30000'` 加长至 30 秒，W157 对照使用 12 秒。对照模式在 W157 上载入同一比赛的局间状态，结果写入独立目录，档案与原团体赛队列的差异见专项报告。[性能测量](stage311-performance.md)
+
+实体设备人工验收与待解决问题见 [问题登记](open-items.md)。阶段审阅包在提交后通过 `python tools/package-stage.py V3.1.1 --base faaca83 --output <目标ZIP路径>` 生成，包含源码补丁、提交信息、测试输入与已记录证据，并逐文件校验。依赖安装目录由锁文件重建。
+
+Web Storage 的同步 API 特性和长任务观测阈值参照浏览器文档。Long Tasks 只报告达到其阈值的任务，rAF 间隔还会受后台节流及刷新率影响。需要分析具体堆栈时，可在 Chrome Performance 面板重新录制同一输入。[Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [长任务接口](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming) · [Chrome 性能录制](https://developer.chrome.com/docs/devtools/performance/reference)
