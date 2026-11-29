@@ -8,6 +8,7 @@ const paths = {
   template: 'src/game.template.html',
   codec: 'src/sdz250.js',
   court: 'src/court-renderer.js',
+  event: 'src/event-results.js',
   html: 'index.html',
   manifest: 'build-manifest.json'
 };
@@ -16,7 +17,11 @@ const exportLine = 'export { ' + codecNames.join(', ') + ' };\n';
 const codecDeclaration = new RegExp('^function (' + codecNames.join('|') + ')\\s*\\(', 'gm');
 export const marker = '/* @build:sdz250 */\n';
 export const courtMarker = '/* @build:court-renderer */\n';
-const courtExports = 'export { createCourtRenderer315, makeCourtFrame315 };\n';
+export const eventMarker = '/* @build:event-results */\n';
+const modules = [
+  { path:paths.court, slot:courtMarker, label:'Court', names:['createCourtRenderer315','makeCourtFrame315'] },
+  { path:paths.event, slot:eventMarker, label:'Event', names:['eventResult321','resultCard321'] }
+];
 const sha256 = value => createHash('sha256').update(value, 'utf8').digest('hex');
 
 function validateText(text, path) {
@@ -25,7 +30,7 @@ function validateText(text, path) {
   }
 }
 
-export function renderGame(template, codec, court) {
+export function renderGame(template, codec, court, event) {
   validateText(template, paths.template);
   validateText(codec, paths.codec);
   const pieces = template.split(marker);
@@ -41,23 +46,26 @@ export function renderGame(template, codec, court) {
   const closing = template.indexOf('</script>', scriptBody);
   let html = inlineClassic(template, marker, classic, 'Codec');
   const sources = { [paths.template]: sha256(template), [paths.codec]: sha256(codec) };
-  if (court !== undefined || template.includes(courtMarker)) {
-    if (court === undefined) throw Error('Court module source is required');
-    const offset = template.indexOf(courtMarker);
+  for (const [module, source] of modules.map((m,i)=>[m,[court,event][i]])) {
+    const {path,slot,label,names}=module;
+    if (source===undefined&&!template.includes(slot)) continue;
+    if (source===undefined) throw Error(label+' module source is required');
+    const offset = template.indexOf(slot);
     if (offset >= 0 && (offset < scriptBody || offset > closing)) {
-      throw Error('Court marker must be inside the classic script');
+      throw Error(label+' marker must be inside the classic script');
     }
-    validateText(court, paths.court);
-    if (!court.endsWith(courtExports)) throw Error('Court module must end with the declared export line');
-    const courtClassic = court.slice(0, -courtExports.length);
-    for (const name of ['createCourtRenderer315', 'makeCourtFrame315']) {
+    validateText(source,path);
+    const exports='export { '+names.join(', ')+' };\n';
+    if (!source.endsWith(exports)) throw Error(label+' module must end with the declared export line');
+    const content=source.slice(0,-exports.length);
+    for (const name of names) {
       const declaration = new RegExp('^function ' + name + '\\s*\\(', 'gm');
-      if ([...courtClassic.matchAll(declaration)].length !== 1 || declaration.test(template)) {
-        throw Error('Court declaration is missing or duplicated: ' + name);
+      if ([...content.matchAll(declaration)].length !== 1 || declaration.test(html)) {
+        throw Error(label+' declaration is missing or duplicated: ' + name);
       }
     }
-    html = inlineClassic(html, courtMarker, courtClassic, 'Court');
-    sources[paths.court] = sha256(court);
+    html=inlineClassic(html,slot,content,label);
+    sources[path]=sha256(source);
   }
   new Script(html.slice(scriptBody, html.indexOf('</script>', scriptBody)), { filename: paths.html });
 
@@ -105,9 +113,9 @@ async function replaceFile(path, content) {
 
 export async function buildGame(project, { check = false } = {}) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const [template, codec, court] = await Promise.all([paths.template, paths.codec, paths.court]
+  const [template, codec, court, event] = await Promise.all([paths.template, paths.codec, paths.court, paths.event]
     .map(async name => decoder.decode(await readFile(resolve(project, name)))));
-  const { html, manifest } = renderGame(template, codec, court);
+  const { html, manifest } = renderGame(template, codec, court, event);
   const outputs = [
     [paths.html, Buffer.from(html)],
     [paths.manifest, Buffer.from(JSON.stringify(manifest, null, 2) + '\n')]
