@@ -1002,6 +1002,15 @@ button.atlas265matchlink:hover:not(:disabled){background:transparent;transform:n
  .ui271Overlay.q3Landscape298 .ui271OverlayBody .small{min-height:40px}
 }
 
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ body.matchmode93 #toast{
+  top:calc(52px + var(--m1-safe-top));bottom:auto;
+  left:max(8px,var(--m1-safe-left));right:max(8px,var(--m1-safe-right));
+  width:max-content;max-width:min(320px,45vw);margin-inline:auto;
+  padding:7px 12px;overflow-wrap:anywhere;pointer-events:none
+ }
+}
+
 </style></head><body><header><div class="brand"><img class="brand91" src="logo.svg" alt="羽林之巅 Shuttle Dynasty"><small class="version91">V3.0.0</small></div><div class="headerinfo" id="headerinfo"></div></header><div id="app"></div><div id="ui271Host"></div><section id="sdUpdate289" role="status" aria-live="polite" hidden></section><div id="toast" class="toast hide" role="status"></div><input id="importfile" type="file" accept="application/json,.json" class="filein"><script>
 'use strict';
 const VERSION='3.0.0', KEY='shuttle-dynasty-v1', clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), round=v=>Math.round(v*10)/10, esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=v=>'RM '+Math.round(v).toLocaleString('en-MY'), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), copy=o=>JSON.parse(JSON.stringify(o));

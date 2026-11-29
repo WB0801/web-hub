@@ -2,11 +2,11 @@
   "schema": 1,
   "algorithm": "sha256",
   "sources": {
-    "src/game.template.html": "76201f189c3736e59433547d5e0a9907395e50e2c19442cc2d8cce636e2731e1",
+    "src/game.template.html": "6b9a4aa07244b427f10891ee599e59e336a8b4a305410443b46ed4dee1d23f70",
     "src/sdz250.js": "6564ffab622e4f01824c222d63eb00277ae85ba4c123d01e488254aca989bc29",
     "src/court-renderer.js": "3d1aedb47f9dbe2f093acaa51773c0994d2a2d66d1de12eab03c046d80f1c161"
   },
   "outputs": {
-    "index.html": "6493492bc7afcb6bde450d640e26b301fa8a75ac8b309cedad942df39905aade"
+    "index.html": "db90214360cc74fd39bc858a9686793293e1b980a0d1e7c885e129a87b235f58"
   }
 }
