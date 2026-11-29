@@ -7,6 +7,7 @@ import { Script } from 'node:vm';
 const paths = {
   template: 'src/game.template.html',
   codec: 'src/sdz250.js',
+  court: 'src/court-renderer.js',
   html: 'index.html',
   manifest: 'build-manifest.json'
 };
@@ -14,6 +15,8 @@ const codecNames = ['utf8Encode250', 'utf8Decode250', 'pack250', 'unpack250'];
 const exportLine = 'export { ' + codecNames.join(', ') + ' };\n';
 const codecDeclaration = new RegExp('^function (' + codecNames.join('|') + ')\\s*\\(', 'gm');
 export const marker = '/* @build:sdz250 */\n';
+export const courtMarker = '/* @build:court-renderer */\n';
+const courtExports = 'export { createCourtRenderer315, makeCourtFrame315 };\n';
 const sha256 = value => createHash('sha256').update(value, 'utf8').digest('hex');
 
 function validateText(text, path) {
@@ -22,7 +25,7 @@ function validateText(text, path) {
   }
 }
 
-export function renderGame(template, codec) {
+export function renderGame(template, codec, court) {
   validateText(template, paths.template);
   validateText(codec, paths.codec);
   const pieces = template.split(marker);
@@ -33,25 +36,51 @@ export function renderGame(template, codec) {
   const declarations = [...classic.matchAll(codecDeclaration)].map(match => match[1]);
   if (declarations.join(',') !== codecNames.join(',')) throw Error('Codec declarations are missing, duplicated or out of order');
 
-  const html = pieces.join(classic);
-  const scriptStart = pieces[0].lastIndexOf('<script>');
-  const scriptEnd = pieces[1].indexOf('</script>');
-  if (scriptStart === -1 || scriptEnd === -1 || pieces[0].lastIndexOf('</script>') > scriptStart) {
-    throw Error('Codec marker must be inside the classic script');
+  const opening = pieces[0].lastIndexOf('<script>');
+  const scriptBody = opening + '<script>'.length;
+  const closing = template.indexOf('</script>', scriptBody);
+  let html = inlineClassic(template, marker, classic, 'Codec');
+  const sources = { [paths.template]: sha256(template), [paths.codec]: sha256(codec) };
+  if (court !== undefined || template.includes(courtMarker)) {
+    if (court === undefined) throw Error('Court module source is required');
+    const offset = template.indexOf(courtMarker);
+    if (offset >= 0 && (offset < scriptBody || offset > closing)) {
+      throw Error('Court marker must be inside the classic script');
+    }
+    validateText(court, paths.court);
+    if (!court.endsWith(courtExports)) throw Error('Court module must end with the declared export line');
+    const courtClassic = court.slice(0, -courtExports.length);
+    for (const name of ['createCourtRenderer315', 'makeCourtFrame315']) {
+      const declaration = new RegExp('^function ' + name + '\\s*\\(', 'gm');
+      if ([...courtClassic.matchAll(declaration)].length !== 1 || declaration.test(template)) {
+        throw Error('Court declaration is missing or duplicated: ' + name);
+      }
+    }
+    html = inlineClassic(html, courtMarker, courtClassic, 'Court');
+    sources[paths.court] = sha256(court);
   }
-  if (/<\/script[\s>]/i.test(classic)) throw Error('Codec cannot contain an HTML script terminator');
-  new Script(pieces[0].slice(scriptStart + '<script>'.length) + classic + pieces[1].slice(0, scriptEnd),
-    { filename: paths.html });
+  new Script(html.slice(scriptBody, html.indexOf('</script>', scriptBody)), { filename: paths.html });
 
   return {
     html,
     manifest: {
       schema: 1,
       algorithm: 'sha256',
-      sources: { [paths.template]: sha256(template), [paths.codec]: sha256(codec) },
+      sources,
       outputs: { [paths.html]: sha256(html) }
     }
   };
+}
+
+function inlineClassic(template, slot, classic, label) {
+  const parts = template.split(slot);
+  if (parts.length !== 2) throw Error(label + ' marker must occur exactly once');
+  const open = parts[0].lastIndexOf('<script>');
+  if (open < 0 || parts[0].lastIndexOf('</script>') > open || !parts[1].includes('</script>')) {
+    throw Error(label + ' marker must be inside the classic script');
+  }
+  if (/<\/script[\s>]/i.test(classic)) throw Error(label + ' cannot contain an HTML script terminator');
+  return parts.join(classic);
 }
 
 async function equalFile(path, expected) {
@@ -76,9 +105,9 @@ async function replaceFile(path, content) {
 
 export async function buildGame(project, { check = false } = {}) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const [template, codec] = await Promise.all([paths.template, paths.codec]
+  const [template, codec, court] = await Promise.all([paths.template, paths.codec, paths.court]
     .map(async name => decoder.decode(await readFile(resolve(project, name)))));
-  const { html, manifest } = renderGame(template, codec);
+  const { html, manifest } = renderGame(template, codec, court);
   const outputs = [
     [paths.html, Buffer.from(html)],
     [paths.manifest, Buffer.from(JSON.stringify(manifest, null, 2) + '\n')]

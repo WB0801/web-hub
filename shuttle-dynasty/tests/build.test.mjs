@@ -5,19 +5,20 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { buildGame, marker, renderGame } from '../tools/build.mjs';
+import { buildGame, courtMarker, marker, renderGame } from '../tools/build.mjs';
 import { pack250, unpack250, utf8Decode250, utf8Encode250 } from '../src/sdz250.js';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const templatePath = 'src/game.template.html';
 const codecPath = 'src/sdz250.js';
+const courtPath = 'src/court-renderer.js';
 const names = ['utf8Encode250', 'utf8Decode250', 'pack250', 'unpack250'];
-const sources = Promise.all([templatePath, codecPath].map(file => readFile(join(project, file), 'utf8')));
+const sources = Promise.all([templatePath, codecPath, courtPath].map(file => readFile(join(project, file), 'utf8')));
 
 test('canonical sources build deterministically and committed files are current', async () => {
-  const [template, codec] = await sources;
-  const first = renderGame(template, codec);
-  const second = renderGame(template, codec);
+  const input = await sources;
+  const first = renderGame(...input);
+  const second = renderGame(...input);
   assert.deepEqual(second, first);
   assert.equal(await readFile(join(project, 'index.html'), 'utf8'), first.html);
   assert.deepEqual(await buildGame(project, { check: true }), first.manifest);
@@ -38,24 +39,25 @@ test('the ES module and emitted classic script retain all four codec bindings', 
 });
 
 test('invalid markers and codec contract fail before generating output', async () => {
-  const [template, codec] = await sources;
-  assert.throws(() => renderGame(template.replace(marker, ''), codec), /exactly once/);
-  assert.throws(() => renderGame(template.replace(marker, marker.repeat(2)), codec), /exactly once/);
-  assert.throws(() => renderGame(template.replace(marker, 'function pack250(){}\n' + marker), codec), /already declares/);
-  assert.throws(() => renderGame(template, '\ufeff' + codec), /without BOM/);
-  assert.throws(() => renderGame(template.replaceAll('\n', '\r\n'), codec), /LF line endings/);
-  assert.throws(() => renderGame(marker + template.replace(marker, ''), codec), /inside the classic script/);
-  assert.throws(() => renderGame(template, codec.replace('function pack250(', 'function other(')), /declarations/);
-  assert.throws(() => renderGame(template, codec.replace('const firstCode = 257;', 'const = 257;')), SyntaxError);
+  const [template, codec, court] = await sources;
+  assert.throws(() => renderGame(template.replace(marker, ''), codec, court), /exactly once/);
+  assert.throws(() => renderGame(template.replace(marker, marker.repeat(2)), codec, court), /exactly once/);
+  assert.throws(() => renderGame(template.replace(marker, 'function pack250(){}\n' + marker), codec, court), /already declares/);
+  assert.throws(() => renderGame(template, '\ufeff' + codec, court), /without BOM/);
+  assert.throws(() => renderGame(template.replaceAll('\n', '\r\n'), codec, court), /LF line endings/);
+  assert.throws(() => renderGame(marker + template.replace(marker, ''), codec, court), /inside the classic script/);
+  assert.throws(() => renderGame(template, codec.replace('function pack250(', 'function other('), court), /declarations/);
+  assert.throws(() => renderGame(template, codec.replace('const firstCode = 257;', 'const = 257;'), court), SyntaxError);
 });
 
 test('check mode detects a stale HTML, manifest and module without mutating them', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'shuttle-build-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await mkdir(join(dir, 'src'));
-  const [template, codec] = await sources;
+  const [template, codec, court] = await sources;
   await writeFile(join(dir, templatePath), template);
   await writeFile(join(dir, codecPath), codec);
+  await writeFile(join(dir, courtPath), court);
   await assert.rejects(buildGame(dir, { check: true }), /index.html.*build-manifest.json/);
   await buildGame(dir);
   const html = join(dir, 'index.html');
@@ -73,4 +75,19 @@ test('check mode detects a stale HTML, manifest and module without mutating them
   await assert.rejects(buildGame(dir, { check: true }), /index.html.*build-manifest.json/);
   await buildGame(dir);
   await buildGame(dir, { check: true });
+  await writeFile(join(dir, courtPath), '// edit renderer\n' + court);
+  await assert.rejects(buildGame(dir, { check: true }), /index.html.*build-manifest.json/);
+});
+
+test('court renderer is emitted once in the classic script and checked as a canonical source', async () => {
+  const [template, codec, court] = await sources;
+  const built = renderGame(template, codec, court);
+  assert.ok(built.manifest.sources[courtPath]);
+  assert.equal(built.html.split('function createCourtRenderer315(').length, 2);
+  assert.ok(!built.html.includes(courtMarker));
+  assert.throws(() => renderGame(template.replace(courtMarker, ''), codec, court), /exactly once/);
+  assert.throws(() => renderGame(template.replace(courtMarker, courtMarker.repeat(2)), codec, court), /exactly once/);
+  assert.throws(() => renderGame(courtMarker + template.replace(courtMarker, ''), codec, court), /inside the classic script/);
+  assert.throws(() => renderGame(template, codec, '/* </script> */\n' + court), /script terminator/);
+  assert.throws(() => renderGame(template, codec, court.replace('function makeCourtFrame315(', 'function missing(')), /missing or duplicated/);
 });
