@@ -1038,7 +1038,7 @@ function setGuide(g){if(S.tournament||S.match||!Object.hasOwn(GUIDE,g))return;S.
 function fmtDelta(v){return (v>=0?'+':'')+v.toFixed(1)}
 function potentialBand(p){let v=p.potential;return v>=86?'很高':v>=78?'高':v>=70?'良好':'普通'}
 function capGain(p,k,amount){let cap=develop(p).caps[k];if(S?.club&&amount>0&&p.attrs[k]>=65)amount*=clamp(1-(p.attrs[k]-65)*.019,.38,1);p.attrs[k]=Math.max(p.attrs[k],Math.min(cap,round(p.attrs[k]+amount)))}
-function save(){if(!S)return;S.version=VERSION;try{localStorage.setItem(KEY,JSON.stringify(S));saveError=false}catch(e){saveError=true}}function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.schema===1&&d.player&&Number.isInteger(d.week)&&d.plan){S=migrate(d);return true}}catch(e){}return false}function notify(t){let e=document.getElementById('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.add('hide'),3000)}
+function save(){if(!S)return;S.version=VERSION;try{saveStore314.setItem(KEY,JSON.stringify(S));saveError=false}catch(e){saveError=true}}function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.schema===1&&d.player&&Number.isInteger(d.week)&&d.plan){S=migrate(d);return true}}catch(e){}return false}function notify(t){let e=document.getElementById('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.add('hide'),3000)}
 function createGame(data,seed=Date.now()){const r=rng(seed),a=founderProfile206(data.age),p=makePlayer(data.name,data.gender,a.age,data.hand,data.style,a.base,r,'p1');p.startAge206=a.age;if(Object.hasOwn(COUNTRY219,data.country))p.country219=data.country;if(typeof data.region==='string')p.region240=data.region.trim().slice(0,30);p.potential=round(clamp(a.potential+(r()-.5)*3,70,97));S={schema:1,version:VERSION,week:1,seed:seed>>>0||1,player:p,plan:copy(DEFAULT_PLAN),intensity:'normal',guide:'none',entered:false,champion:false,trophies:0,cash:0,history:[],weekly:[],tournament:null,match:null,lastReport:null,defaultTactic:copy(STYLES[p.style].tac),created:new Date().toISOString()};develop(p);save();view='home';render()}
 function portrait(p,uniform=null){let v=appearance18(p),shirt=uniform|| (S?.club?.roster?.some(x=>x.id===p.id)?identity18().color:p.id==='p1'?'#297858':'#597a9c');let hair=v.hair,skin=v.skin,shape=v.shape;return `<svg class="avatar" viewBox="0 0 80 88" aria-hidden="true" shape-rendering="crispEdges"><rect width="80" height="88" fill="${v.bg}"/><path d="M0 72L80 40V88H0Z" fill="#ffffff" opacity=".24"/>${shape===3?`<path d="M15 23H66V60H54V49H16Z" fill="${hair}"/>`:''}<path d="M18 15H62V22H67V38H62V48H55V55H25V48H18V39H13V23H18Z" fill="${skin}"/><path d="M13 26H19V39H13Z M60 39H66V28H60Z" fill="${v.shade}"/>${[ `<path d="M16 8H57V12H65V24H56V19H27V27H13V15H16Z" fill="${hair}"/>`,`<path d="M16 12H24V5H43V9H61V14H67V26H55V19H45V14H32V22H15Z" fill="${hair}"/>`,`<path d="M15 15H22V8H58V12H66V24H59V17H23V25H15Z" fill="${hair}"/><path d="M24 12H54V15H24Z" fill="#fff" opacity=".14"/>`,`<path d="M12 17H20V7H60V14H68V36H60V22H53V17H29V25H20V41H12Z" fill="${hair}"/>` ][shape]}${v.band?'<path d="M15 21H65V25H15Z" fill="#d9e9df"/>':''}<path d="M24 31H31V36H24Z M49 31H56V36H49Z" fill="#24332f"/><path d="M25 30H31V31H25Z M48 30H55V31H48Z" fill="${hair}"/><path d="M38 37H42V43H38Z" fill="${v.shade}"/><path d="M35 47H45V49H35Z" fill="#925f52"/><path d="M31 55H49V60H31Z" fill="${skin}"/><path d="M24 59H56V64H69V88H11V64H24Z" fill="${shirt}"/><path d="M25 59H32L40 66L48 59H55L40 72Z" fill="#f4f5e8"/><path d="M11 67H17V88H11Z M63 67H69V88H63Z" fill="#142f29" opacity=".5"/><path d="M22 74H31V77H22Z" fill="#fff" opacity=".8"/><path d="M51 69L58 69V76L54 79L51 76Z" fill="#f0d18b"/></svg>`}
 
@@ -1106,10 +1106,10 @@ function liveStats(m){return [['体能',...m.fitness.map(Math.round)],['主动�
 function logHTML(m){return m.log.map(s=>`<div>${esc(s)}</div>`).join('')||'<div>等待比赛开始</div>'}
 function initMatchView(){run.playing=false;run.rally=null;run.elapsed=0;run.last=0;drawCourt();if(S.match.phase==='live')refreshLive()}
 function refreshLive(){let m=S.match;if(!m||view!=='match')return;let get=id=>document.getElementById(id);get('score').textContent=m.score.join(' : ');get('sets').textContent='局数 '+m.sets.join(' : ')+(m.games.length?' · '+m.games.map(g=>g.join('–')).join(' / '):'');get('stage').textContent=stageText(m);get('liveStats').innerHTML=liveStats(m);get('log').innerHTML=logHTML(m);get('courtSide').textContent=m.flip?'我方右场':'我方左场';get('playbutton').disabled=m.phase!=='live';get('quickbtn').disabled=m.phase!=='live';get('playbutton').textContent=run.playing?'Ⅱ 暂停':'▶ 播放';if(m.phase!=='live'){get('tacticpanel').innerHTML=tacticalHTML(m);get('courtlabel').textContent=m.reason;if(m.phase==='done'){get('reportarea').innerHTML=reportHTML(m);if(!document.querySelector('.pagehead button'))document.querySelector('.pagehead').insertAdjacentHTML('beforeend','<button class="primary" onclick="recordMatch()">确认结果 · 返回赛事</button>')}}}
-function resumeMatch(){let m=S.match;if(!m||!['pre','break'].includes(m.phase))return;m.phase='live';m.reason='比赛进行中';beginSegment(m);if(!S.club)S.defaultTactic=copy(m.tactics[0]);save();document.getElementById('tacticpanel').innerHTML=tacticalHTML(m);run.playing=true;run.last=0;refreshLive();run.raf=requestAnimationFrame(tick)}
+function resumeMatch(){let m=S.match;if(!m||!['pre','break'].includes(m.phase)||!checkSaveBaseline314())return;m.phase='live';m.reason='比赛进行中';beginSegment(m);if(!S.club)S.defaultTactic=copy(m.tactics[0]);save();if(saveSafety314.conflict)return;document.getElementById('tacticpanel').innerHTML=tacticalHTML(m);run.playing=true;run.last=0;refreshLive();run.raf=requestAnimationFrame(tick)}
 function setSpeed(n){run.speed=n;for(let k of [1,2,4,8])document.getElementById('speed'+k)?.classList.toggle('active',k===n)}
 function stopRun(){cancelAnimationFrame(run.raf);run.playing=false;run.last=0;run.rally=null;run.approach246=null;run.elapsed=0;run.quick=false;run.prevPose=null}
-function togglePlay(){if(!S.match||S.match.phase!=='live')return;run.playing=!run.playing;run.last=0;document.getElementById('playbutton').textContent=run.playing?'Ⅱ 暂停':'▶ 播放';if(run.playing)run.raf=requestAnimationFrame(tick);else cancelAnimationFrame(run.raf)}
+function togglePlay(){if(!S.match||S.match.phase!=='live'||!checkSaveBaseline314())return;run.playing=!run.playing;run.last=0;document.getElementById('playbutton').textContent=run.playing?'Ⅱ 暂停':'▶ 播放';if(run.playing)run.raf=requestAnimationFrame(tick);else cancelAnimationFrame(run.raf)}
 // A rally is computed on a temporary state; commit only when its last shot is shown.
 const LEAD=.78,TAIL=.78;
 function prepareRally(){if(!S.match.segmentStart)beginSegment(S.match);let temp=copy(S.match),r=makeRally(temp);let prev=run.prevPose&&run.prevFlip===temp.flip?run.prevPose:[BASE(0),BASE(1)];run.rally={...r,next:temp,prev};run.elapsed=0}
@@ -1123,7 +1123,7 @@ function tick(now){
  if(run.elapsed>=run.rally.total+LEAD+TAIL){commitRally();if(!run.playing){drawCourt();return}beginApproach246();run.last=now}
  drawCourt();run.raf=requestAnimationFrame(tick)
 }
-function skipInterval(){let m=S.match;if(!m||m.phase!=='live')return;cancelAnimationFrame(run.raf);run.playing=false;if(run.rally)commitRally();if(!S.match.segmentStart&&S.match.phase==='live')beginSegment(S.match);let count=0;while(S.match.phase==='live'&&count++<60){let r=makeRally(S.match);awardRally(S.match,r)}save();run.last=0;run.rally=null;run.approach246=null;run.elapsed=0;run.prevPose=null;refreshLive();drawCourt()}
+function skipInterval(){let m=S.match;if(!m||m.phase!=='live'||!checkSaveBaseline314())return;cancelAnimationFrame(run.raf);run.playing=false;if(run.rally)commitRally();if(saveSafety314.conflict)return;if(!S.match.segmentStart&&S.match.phase==='live')beginSegment(S.match);let count=0;while(S.match.phase==='live'&&count++<60){let r=makeRally(S.match);awardRally(S.match,r)}save();run.last=0;run.rally=null;run.approach246=null;run.elapsed=0;run.prevPose=null;refreshLive();drawCourt()}
 function sampleVisual(r,time,m){let pos=idlePos(m),shuttle=null,ev=null,frac=0,trail=[],phase='idle',label=m.reason,pose=pos.map(i=>({moving:false,dx:0,clock:time,hit:0,kind:'',contact:null}));if(!r)return {pos,shuttle,ev,frac,trail,pose,phase,label};let events=r.events,first=events[0],last=events.at(-1),mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),smooth=t=>t*t*(3-2*t),point=(e,t)=>({x:e.from.x+(e.target.x-e.from.x)*t,y:e.from.y+(e.target.y-e.from.y)*t,h:height1992(e.kind,e.target,e.h0,e.arc,t,e.reason==='下网')});let moving=(i,a,b,progress)=>{pose[i].moving=dist(a,b)>.12&&progress<.99;pose[i].dx=(b.x-a.x)*(m.flip?-1:1)};if(time<LEAD){phase='serve';let f=clamp(time/LEAD,0,1);pos=first.fromPos.map((p,i)=>mix(r.prev[i],p,smooth(f)));for(let i=0;i<pos.length;i++)moving(i,r.prev[i],first.fromPos[i],f);shuttle={...first.from,h:first.h0};if(f>.62){pose[(first.actor??first.i)]={...pose[(first.actor??first.i)],kind:'serve',contact:first.from,hit:(f-.62)/.38*.5}}else shuttle={...pos[(first.actor??first.i)],h:1.08};label=shortPlayer250(courtPlayers(m)[(first.actor??first.i)],18)+' · 准备发球';return {pos,shuttle,ev,frac,trail,pose,phase,label}}
 let t=time-LEAD;if(t>=r.total){phase='result';ev=last;frac=1;pos=last.toPos;shuttle=point(last,last.endT);if(last.reason==='下网'){shuttle.h=Math.max(0,shuttle.h*(1-clamp((t-r.total)/.38,0,1)))}else if(last.reason==='长回合回球失误'){shuttle.h*=1-clamp((t-r.total)/.4,0,1)}label=m.players[r.winner].name+' 得分 · '+r.reason+' · '+r.length+'拍';return {pos,shuttle,ev,frac,trail,pose,phase,label}}
 phase='flight';let index=0;for(;index<events.length-1&&t>events[index].duration;index++)t-=events[index].duration;ev=events[index];frac=clamp(t/Math.max(.001,ev.duration),0,1);pos=ev.fromPos.map((p,i)=>{let f=i===(ev.actor??ev.i)?smooth(frac):clamp((frac-.07)/.93,0,1);moving(i,p,ev.toPos[i],f);return mix(p,ev.toPos[i],f)});let q=frac*ev.endT;shuttle=point(ev,q);for(let j=5;j>=1;j--)trail.push(point(ev,Math.max(0,q-j*.022)));let swingWindow=Math.min(.23,ev.duration*.55);if(t<swingWindow){pose[(ev.actor??ev.i)]={...pose[(ev.actor??ev.i)],hit:.5+.5*t/swingWindow,kind:ev.kind,contact:ev.from}}let next=events[index+1];if(next&&ev.duration-t<.25){let f=1-(ev.duration-t)/.25;pose[(next.actor??next.i)]={...pose[(next.actor??next.i)],hit:.5*clamp(f,0,1),kind:next.kind,contact:next.from}}label=shortPlayer250(courtPlayers(m)[(ev.actor??ev.i)],18)+' · '+SHOTS[ev.kind];return {pos,shuttle,ev,frac,trail,pose,phase,label}}
@@ -1137,10 +1137,11 @@ function reportHTML(m){let a=m.players[0],b=m.players[1],s=m.stats,w=m.winner===
 function historyPage(){return pageHead('MATCH ARCHIVE','比赛战报','每场比赛的数据均由逐拍模拟产生。')+`<div class="stack">${S.history.length?`<section class="panel"><h2>历史战绩</h2><div class="tablewrap"><table><thead><tr><th>周次</th><th>赛事</th><th>对手</th><th>比分</th><th>结果</th><th></th></tr></thead><tbody>${S.history.map((x,i)=>`<tr><td>${x.week}</td><td>${esc(x.title)}</td><td>${esc(x.report.players[1].name)}</td><td>${x.report.sets.join(':')}</td><td><span class="tag ${x.report.winner===0?'':'red'}">${x.report.winner===0?'胜':'负'}</span></td><td><button class="small" onclick="showReport(${i},this)">详情</button></td></tr>`).join('')}</tbody></table></div></section><div id="historyreport" hidden></div>`:'<section class="panel empty">暂无比赛记录。<br>报名地方赛，完成你的第一场比赛。</section>'}</div>`}
 function showReport(i){document.getElementById('historyreport').innerHTML=reportHTML(S.history[i].report)}
 function settingsPage(){return pageHead('SAVE & SETTINGS','设置与存档','V'+VERSION+' · 本地单机生涯')+`<div class="stack settings"><section class="panel"><h2>存档管理</h2><p class="muted">自动保存于本浏览器。更换浏览器、清除网站数据或改变文件位置可能导致无法读取原存档，请定期导出。</p><div class="flex wrap" style="margin-top:12px"><button class="primary" onclick="exportSave()">导出 JSON 存档</button><button onclick="document.getElementById('importfile').click()">导入存档</button><button class="danger" onclick="resetGame()">重新开始</button></div></section><section class="panel"><h2>规则与版本范围</h2><p>每局15分，14平后须领先2分，20平后下一分获胜。三局两胜；决胜局8分额外暂停调整。比赛采用简化的逐拍空间模型，不是严格物理仿真。地方赛每4周举办，8人单淘汰。</p><div class="divider"></div><p class="muted">V1.9 新增分项潜力、年龄成长、专项训练指导、天赋、短板、竞技技能及成长报告；保留逐拍引擎、地方单打赛事与首冠存档。双打、俱乐部运营、装备、完整世界排名均不在本版实现范围。</p></section></div>`}
-function exportSave(){save();let blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='羽林之巅_存档_W'+S.week+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已生成存档文件')}
-function resetGame(){if(!confirm('确定重新开始？当前浏览器存档将被清除。建议先导出。'))return;stopRun();try{localStorage.removeItem(KEY)}catch(e){}S=null;view='home';render()}
+function exportMemory314(){if(!S)return;let blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='羽林之巅_存档_W'+S.week+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('已生成存档文件')}
+function exportSave(){if(!saveSafety314.conflict)save();exportMemory314()}
+function resetGame(){if(!confirm('确定重新开始？当前浏览器存档将被清除。建议先导出。'))return;stopRun();try{saveStore314.removeItem(KEY)}catch(e){return}S=null;view='home';render()}
 function validSave(d){return d&&d.schema===1&&d.player&&typeof d.player.name==='string'&&STYLES[d.player.style]&&Object.keys(ATTR).every(k=>Number.isFinite(d.player.attrs?.[k])&&d.player.attrs[k]>=0&&d.player.attrs[k]<=100)&&Number.isInteger(d.week)&&d.week>0&&d.plan&&TRAIN.every(t=>Number.isInteger(d.plan[t.id])&&d.plan[t.id]>=0)&&Object.values(d.plan).reduce((a,b)=>a+b,0)<=5&&Array.isArray(d.history)&&Array.isArray(d.weekly)&&['light','normal','hard'].includes(d.intensity)&&d.defaultTactic&&(!d.match||(Array.isArray(d.match.players)&&d.match.players.length===2&&['pre','break','live','done'].includes(d.match.phase)))&&(!d.tournament||(Array.isArray(d.tournament.rounds)&&d.tournament.rounds.length===3&&d.tournament.players?.p1))}
-document.getElementById('importfile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let d=JSON.parse(await file.text());if(!validSave(d))throw Error('格式不符');if(S&&!confirm('导入将覆盖当前生涯，确定继续？'))return;stopRun();let outcome=importState296(d);if(!outcome.ok){render();notify(outcome.message);return}view=S.match?'match':S.tournament||S.club?.cup||S.club?.comp14?.queue?.length?'events':'home';window.menuImported207?.();render();notify(outcome.backupWarning?'存档导入成功；恢复点未能更新，请导出备份':'存档导入成功')}catch(err){notify('无法导入：存档格式不正确')}finally{e.target.value='';updateUI289()}};
+document.getElementById('importfile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let d=JSON.parse(await file.text());if(!validSave(d))throw Error('格式不符');if(S&&!confirm('导入将覆盖当前生涯，确定继续？'))return;if(!checkSaveBaseline314()){notify('存档不可写，导入取消');return}stopRun();let outcome=importState296(d);if(!outcome.ok){render();notify(outcome.message);return}view=S.match?'match':S.tournament||S.club?.cup||S.club?.comp14?.queue?.length?'events':'home';window.menuImported207?.();render();notify(outcome.backupWarning?'存档导入成功；恢复点未能更新，请导出备份':'存档导入成功')}catch(err){notify('无法导入：存档格式不正确')}finally{e.target.value='';updateUI289()}};
 // Expose deterministic engine diagnostics for verification, not required for normal play.
 
 const legacy={newMatch,render,header,homePage,playerPage,trainingPage,eventsPage,advanceWeek,recordMatch,makeRally,awardRally,effective,reportHTML,prepareRally,tacticalHTML,applyPreset,changePlan,setIntensity,setGuide,settingsPage,validSave};
@@ -1810,6 +1811,71 @@ recordMatch=function(){let before=S?.trophies||0,title=S?.match?.title||'比赛'
 
 // V1.9 release candidate: guided first career, durable saves and final balancing.
 const BACKUP19=KEY+'-recovery';
+const saveSafety314={ready:false,conflict:false,primary:null,recovery:null};
+const saveWriteStopped314=new Error("Save baseline is unavailable or has changed");
+
+function showSaveConflict314(){
+ if(document.getElementById("saveConflict314"))return;
+ const panel=document.createElement("section");
+ panel.id="saveConflict314";
+ panel.setAttribute("role","alert");
+ panel.style.cssText="position:fixed;z-index:2147483647;inset:auto 16px 16px;max-width:560px;margin:auto;padding:16px;background:var(--paper,#fff);color:var(--ink,#17362d);border:2px solid #a87522;border-radius:12px;box-shadow:0 6px 28px #0004";
+ panel.innerHTML='<strong>浏览器存档已变更</strong><p>另一个页面或外部操作更新了存档。此页已暂停保存，进度仍在本页内存中。重新载入前，可先导出要保留的本页进度。</p><div class="flex wrap"><button type="button" class="primary" onclick="location.reload()">重新载入</button> <button type="button" onclick="exportMemory314()">导出本页进度</button></div>';
+ panel.querySelector('button[onclick="exportMemory314()"]').disabled=!S;
+ for(const id of ["app","headerinfo","ui271Host"]){const node=document.getElementById(id);if(node)node.inert=true}
+ document.body.append(panel);
+}
+
+function markSaveConflict314(){
+ if(saveSafety314.conflict)return;
+ saveSafety314.conflict=true;
+ saveError=true;
+ cancelAnimationFrame(run.raf);
+ run.playing=false;run.quick=false;run.last=0;
+ silence240();
+ showSaveConflict314();
+ updateUI289();
+}
+
+function checkSaveBaseline314(){
+ if(!saveSafety314.ready||saveSafety314.conflict)return false;
+ try{
+  if(localStorage.getItem(KEY)===saveSafety314.primary&&localStorage.getItem(BACKUP19)===saveSafety314.recovery)return true;
+ }catch(e){return false}
+ markSaveConflict314();
+ return false;
+}
+
+function startSaveSafety314(){
+ try{
+  saveSafety314.primary=localStorage.getItem(KEY);
+  saveSafety314.recovery=localStorage.getItem(BACKUP19);
+  saveSafety314.ready=true;
+ }catch(e){}
+ window.addEventListener("storage",event=>{
+  if(event.key===null||event.key===KEY||event.key===BACKUP19){
+   // The queued event may be older than our current write. Read the live slots.
+   checkSaveBaseline314();
+  }
+ });
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkSaveBaseline314()});
+ window.addEventListener("pageshow",checkSaveBaseline314);
+}
+
+function writeSaveSlot314(key,value){
+ if(!checkSaveBaseline314())throw saveWriteStopped314;
+ if(value===null)localStorage.removeItem(key);
+ else localStorage.setItem(key,value);
+ // Record only our own successful operation. A reread could adopt a foreign write.
+ if(key===KEY)saveSafety314.primary=value;
+ else saveSafety314.recovery=value;
+}
+
+const saveStore314={
+ getItem:key=>localStorage.getItem(key),
+ setItem:(key,value)=>writeSaveSlot314(key,value),
+ removeItem:key=>writeSaveSlot314(key,null)
+};
 let backupWeek19=-1, recoveryNotice19='', lastSaveBytes19=0;
 const BASE19={render,settingsPage,save,load,validSave,resetGame,createGame};
 function validPlayer19(p){return !!p&&typeof p.id==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.name==='string'&&p.name.length<=100&&['男','女'].includes(p.gender)&&['左手','右手'].includes(p.hand)&&Object.hasOwn(STYLES,p.style)&&Number.isFinite(p.age)&&p.age>=15&&p.age<=200&&Object.keys(ATTR).every(k=>Number.isFinite(p.attrs?.[k])&&p.attrs[k]>=0&&p.attrs[k]<=100)&&Number.isFinite(p.fitness)&&p.fitness>=0&&p.fitness<=100&&Number.isFinite(p.form)&&p.form>=0&&p.form<=100}
@@ -1873,11 +1939,21 @@ function pack250(raw, bytes = undefined) {
 }
 function unpack250(raw){if(!raw?.startsWith("SDZ250:"))return raw;let max=32760,pre=new Int32Array(max),suf=new Uint8Array(max),stack=new Uint8Array(max+1),next=257,prev=-1,out=new Uint8Array(Math.max(1024,raw.length*3)),len=0;function emit(b){if(len>=30000000)throw Error("compressed save too large");if(len===out.length){let a=new Uint8Array(Math.min(30000000,out.length*2));a.set(out);out=a}out[len++]=b}for(let i=7;i<raw.length;i++){let code=raw.charCodeAt(i)-32;if(code===256){next=257;prev=-1;continue}if(code<0||code>=max||code>next||code===next&&prev<0||prev<0&&code>=256)throw Error("invalid compressed save");let special=code===next,k=special?prev:code,n=0;while(k>=257){if(k>=next||n>=max)throw Error("invalid compressed dictionary");stack[n++]=suf[k];k=pre[k]}if(k<0||k>255)throw Error("invalid byte");let first=k;stack[n++]=first;while(n)emit(stack[--n]);if(special)emit(first);if(prev>=0&&next<max){pre[next]=prev;suf[next]=first;next++}prev=code}return utf8Decode250(out.subarray(0,len))}
 function readSave19(key){try{let raw=localStorage.getItem(key);if(!raw)return null;let d=JSON.parse(unpack250(raw));return validSave(d)?d:null}catch(e){return null}}
-save=function(){if(!S)return;S.version=VERSION;try{let raw=JSON.stringify(S);lastSaveBytes19=new Blob([raw]).size;let packed=pack250(raw);try{localStorage.setItem(KEY,packed)}catch(e){let backup=localStorage.getItem(BACKUP19);if(backup&&!backup.startsWith('SDZ250:')){let compact=pack250(backup);if(compact!==backup)localStorage.setItem(BACKUP19,compact)}localStorage.setItem(KEY,packed)}saveError=false;if(S.week!==backupWeek19&&!S.match&&!S.tournament&&!S.club?.comp14?.queue?.length){try{localStorage.setItem(BACKUP19,packed);backupWeek19=S.week}catch(e){/* primary remains saved */}}}catch(e){saveError=true}};
+save=function(){if(!S)return;S.version=VERSION;try{let raw=JSON.stringify(S);lastSaveBytes19=new Blob([raw]).size;let packed=pack250(raw);try{saveStore314.setItem(KEY,packed)}catch(e){if(e===saveWriteStopped314)throw e;let backup=localStorage.getItem(BACKUP19);if(backup&&!backup.startsWith('SDZ250:')){let compact=pack250(backup);if(compact!==backup)saveStore314.setItem(BACKUP19,compact)}saveStore314.setItem(KEY,packed)}saveError=false;if(S.week!==backupWeek19&&!S.match&&!S.tournament&&!S.club?.comp14?.queue?.length){try{saveStore314.setItem(BACKUP19,packed);backupWeek19=S.week}catch(e){/* primary remains saved */}}}catch(e){saveError=true}};
 load=function(){try{let raw=localStorage.getItem(KEY),r=loadState296(readSave19,migrate,KEY,BACKUP19);if(!r.state){if(raw)recoveryNotice19='发现无法读取的存档。原资料未删除，请尝试导入备份。';return false}S=r.state;if(r.recovered)recoveryNotice19='主存档无法读取或迁移，已从最近的周初恢复点载入。';backupWeek19=r.recovered?S.week:readSave19(BACKUP19)?.week??-1;return true}catch(e){return false}};
 function exportRecovery19(){let d=readSave19(BACKUP19);if(!d||S&&!sameCareer300(S,d))return notify('暂无当前生涯的周初恢复点');let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=url;a.download='羽林之巅_恢复点_W'+d.week+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function restoreRecovery19(){let d=readSave19(BACKUP19);if(!d||S&&!sameCareer300(S,d))return notify('暂无当前生涯的有效恢复点');if(!confirm('恢复到第 '+d.week+' 周的存档？当前进度将被覆盖，建议先导出。'))return;stopRun();S=migrate(d);backupWeek19=S.week;save();view=S.match?'match':S.tournament||S.club?.comp14?.queue?.length?'events':'home';render();notify('已恢复周初存档')}
-resetGame=function(){if(!confirm('确定重新开始？当前存档和周初恢复点将清除。建议先导出。'))return;stopRun();try{localStorage.removeItem(KEY);localStorage.removeItem(BACKUP19)}catch(e){}backupWeek19=-1;S=null;view='home';render()};
+function restoreRecovery19(){
+ if(!checkSaveBaseline314())return;
+ let d=readSave19(BACKUP19);
+ if(!d||S&&!sameCareer300(S,d))return notify('暂无当前生涯的有效恢复点');
+ if(!confirm('恢复到第 '+d.week+' 周的存档？当前进度将被覆盖，建议先导出。')||!checkSaveBaseline314())return;
+ const prior=S,priorWeek=backupWeek19;
+ stopRun();S=migrate(d);backupWeek19=S.week;
+ if(!save()){S=prior;backupWeek19=priorWeek;return notify('恢复点未能保存，已保留本页进度')}
+ view=S.match?'match':S.tournament||S.club?.comp14?.queue?.length?'events':'home';
+ render();notify('已恢复周初存档');
+}
+resetGame=function(){if(!confirm('确定重新开始？当前存档和周初恢复点将清除。建议先导出。'))return;stopRun();try{saveStore314.removeItem(KEY);saveStore314.removeItem(BACKUP19)}catch(e){return}backupWeek19=-1;S=null;view='home';render()};
 createGame=function(data,seed=Date.now()){backupWeek19=-1;recoveryNotice19='';BASE19.createGame(data,seed)};
 function toggleGuide19(){S.guide19Hidden=!S.guide19Hidden;save();render()}
 function help19(){return `<div class="help19"><details open><summary>01 · 从一名球员开始</summary><p>先在训练页配置每周至多5个训练日，选择强度和专项指导；计划会自动沿用。在赛事中心查看地方单打赛历、报名，然后推进本周。首个冠军后进入俱乐部创建页，确认后正式建队。</p></details><details><summary>02 · 看球与战术</summary><p>赛前制定战术，随后自动比赛。第一、二局结束及决胜局领先方先到8分时可以调整。15分三局两胜，14平后领先2分获胜，20平后第21分结束。可暂停、倍速或快进；快进仍使用逐拍比赛引擎。</p></details><details><summary>03 · 训练、技能与疲劳</summary><p>等级是综合技术概括，专项能力决定打法。技能通过训练和经验习得。可在训练页选择长期培养方向，并应用个性化建议。潜力决定成长上限，高强度训练会消耗体能；低体能容易受伤。后期高属性提升逐渐放缓。</p></details><details><summary>04 · 组队与双打</summary><p>首冠后招募球员并注册五项阵容，每项最多3名或3组。允许跨项但体能共享。双打在攻防状态改变时自动轮转；教练选择发接发、落点和战术倾向，而非强制固定站位。</p></details><details><summary>05 · 个人赛与团体赛</summary><p>个人赛按资格报名，每站每项可派一人或一组。国内排名取52周最佳6站，世界排名取最佳10站，总决赛按当季巡回赛积分选拔。俱乐部竞技声望由球员积分里程碑提高。每年两次团体杯，使用与个人赛相同的报名入口，每站独立确认阵容（至少3项）。依序进行混双、男单、女单、男双、女双，先胜3项即结束。缺员项目判弃权，开赛时健康阵容不足三项则不能参赛。</p></details><details><summary>06 · 经营与职业生涯</summary><p>收入包括基础资助、赞助、代言、商品及赛事奖金。训练、薪资和差旅均需资金。代言会占训练日，避免过度扩张。经营总览提供8周现金预测与合约提醒。球员会老化、受伤、退役，记得续约并培养新人。</p></details><details><summary>07 · 存档与版本</summary><p>本游戏自动保存于浏览器。每个安全周初另存一个恢复点，失败时不会覆盖主存档。定期导出JSON，换浏览器或文件位置时导入。存档采用无损压缩，导出仍为普通JSON。空间不足时可能仅保留主档，请定期备份；更新前保存并校验存档。装备暂不开放；现实资格规则、电脑赛事与转会采用游戏化简化。</p></details></div>`}
@@ -3130,8 +3206,15 @@ clubTraining=page1995;genAthlete=gen1995;
  window.menuReturn207=returnMenu;
  window.menuPage207=k=>{if(!['main','settings','help'].includes(k))return;page=k;render()};
  window.menuPref207=k=>{if(!Object.hasOwn(defaultPrefs,k))return;if(S){S.visual18={...visualPrefs18(),[k]:!visualPrefs18()[k]};save()}else{defaultPrefs[k]=!defaultPrefs[k];try{localStorage.setItem(prefKey,JSON.stringify(defaultPrefs))}catch(e){}}render()};
- createGame=function(data,seed=Date.now()){if(S&&scene==='create'&&!confirm('开始新游戏将覆盖现有生涯。建议先返回主菜单并导出存档。确定开始？'))return;scene='game';document.body.classList.remove('titleMode207');base.createGame(data,seed);if(S){S.visual18={...defaultPrefs};save();render()}};
- resetGame=function(){scene='create';render()};
+ createGame=function(data,seed=Date.now()){
+  if(S&&scene==='create'&&!confirm('开始新游戏将覆盖现有生涯。建议先返回主菜单并导出存档。确定开始？'))return;
+  if(!checkSaveBaseline314())return;
+  const prior=S,priorWeek=backupWeek19,priorScene=scene;
+  scene='game';document.body.classList.remove('titleMode207');base.createGame(data,seed);
+  if(saveSafety314.conflict){S=prior;backupWeek19=priorWeek;scene=priorScene;render();return}
+  if(S){S.visual18={...defaultPrefs};save();render()}
+ };
+ resetGame=function(){if(checkSaveBaseline314()){scene='create';render()}};
  settingsPage=function(){return base.settingsPage()+panel('主菜单',btn('返回游戏主菜单','menuReturn207()','small'))};
  render=function(){if(scene==='menu'){menu();return}if(scene==='create'){create();return}document.body.classList.remove('titleMode207');if(needsClub240()){view='foundclub';renderFound240();return}base.render()};
  window.menuImported207=()=>{scene='game'};
@@ -3812,7 +3895,12 @@ migrate=function(d){
  return migrateBase256(d)
 };
 const createBase256=createGame;
-createGame=function(...args){createBase256(...args);if(S){S.calendarLegacy256=[];S.medalArchive256=true;save()}};
+createGame=function(...args){
+ if(!checkSaveBaseline314())return;
+ const prior=S;
+ createBase256(...args);
+ if(S&&S!==prior&&!saveSafety314.conflict){S.calendarLegacy256=[];S.medalArchive256=true;save()}
+};
 const RANK256={olympics:14,world:13,finals:12,s1000:11,s750:10,continental:9,s500:8,s300:7,s100:6,challenge:5,series:4,future:3,national:2,regional:1,local:0,club:1,legacy:-1};
 const LABEL256={olympics:"奥运会",world:"世界锦标赛",finals:"年终总决赛",s1000:"Super 1000",s750:"Super 750",continental:"洲际锦标赛",s500:"Super 500",s300:"Super 300",s100:"Super 100",challenge:"International Challenge",series:"International Series",future:"Future Series",national:"全国锦标赛",regional:"区域赛",local:"地方赛",club:"俱乐部杯",legacy:"旧赛事"};
 function honourRows256(){
@@ -4733,6 +4821,7 @@ schedule14=function(){
 };
 function storePrimary276(store,key,backupKey,packed){
  try{store.setItem(key,packed);return {ok:true,dropped:false}}catch(e){
+  if(e===saveWriteStopped314)throw e;
   // Keep the old primary untouched if quota still rejects the new save.
   let oldBackup=store.getItem(backupKey);if(!oldBackup)throw e;
   store.removeItem(backupKey);
@@ -4741,18 +4830,26 @@ function storePrimary276(store,key,backupKey,packed){
 }
 let backupLimited276=false;
 save=function(){
- if(!S)return;if(S.club?.comp14&&!busy()&&S.rankArchive260?.lastWeek!==S.week)recordRanks260(S,worldRanks260());
+ if(!S)return false;
+ if(!saveSafety314.ready||saveSafety314.conflict){saveError=true;return false}
+ if(S.club?.comp14&&!busy()&&S.rankArchive260?.lastWeek!==S.week)recordRanks260(S,worldRanks260());
  S.version=VERSION;try{
   const raw = JSON.stringify(S);
   const bytes = utf8Encode250(raw);
   lastSaveBytes19 = bytes.length;
   const packed = pack250(raw, bytes);
-  let result=storePrimary276(localStorage,KEY,BACKUP19,packed);saveError=false;
+  let result=storePrimary276(saveStore314,KEY,BACKUP19,packed);saveError=false;
   if(result.dropped){backupWeek19=-1;backupLimited276=true}
   if(S.week!==backupWeek19&&!busy()){
-   try{localStorage.setItem(BACKUP19,packed);backupWeek19=S.week;backupLimited276=false}catch(e){backupLimited276=true;try{let prior=readSave19(BACKUP19);if(prior&&!sameCareer300(S,prior))localStorage.removeItem(BACKUP19)}catch(err){}}
+   try{saveStore314.setItem(BACKUP19,packed);backupWeek19=S.week;backupLimited276=false}
+   catch(e){
+    backupLimited276=true;
+    if(e===saveWriteStopped314)throw e;
+    try{let prior=readSave19(BACKUP19);if(prior&&!sameCareer300(S,prior))saveStore314.removeItem(BACKUP19)}catch(err){}
+   }
   }
- }catch(e){saveError=true}
+  return !saveSafety314.conflict;
+ }catch(e){saveError=true;return false}
 };
 const renderBackup276=render;
 render=function(){renderBackup276();if(S&&backupLimited276&&!saveError&&view==="home"){let main=document.getElementById("main");main?.querySelector(".pagehead")?.insertAdjacentHTML("afterend",'<section class="guide19 warn19">主存档已保存；浏览器空间不足，周初恢复点可能较旧或不可用。建议在设置导出 JSON 备份。</section>')}};
@@ -5060,11 +5157,11 @@ function versionParts289(s){return typeof s==="string"&&/^\d+\.\d+(?:\.\d+){0,3}
 function newerVersion289(a,b){let x=versionParts289(a),y=versionParts289(b);if(!x||!y)return false;for(let i=0;i<Math.max(x.length,y.length);i++){let d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
 function releaseVersion289(text){return /\bCACHE\s*=\s*['"]shuttle-dynasty-v(\d+\.\d+(?:\.\d+){0,3})['"]/.exec(text)?.[1]||null}
 function htmlVersion289(text){return /\bconst\s+VERSION\s*=\s*['"](\d+\.\d+(?:\.\d+){0,3})['"]/.exec(text)?.[1]||null}
-function updateBlocked289(){return !!(S?.match||run.playing||run.quick||document.getElementById("createform")||document.querySelector(".found240form")||document.getElementById("importfile")?.files?.length)}
+function updateBlocked289(){return !!(saveSafety314.conflict||S?.match||run.playing||run.quick||document.getElementById("createform")||document.querySelector(".found240form")||document.getElementById("importfile")?.files?.length)}
 function updateSettings289(){return '<div class="sdUpdateSettings289"><b>游戏版本 V'+VERSION+'</b><small class="muted" data-update-status289>'+esc(update289.status)+'</small><div class="sdUpdateActions289"><button type="button" class="small" data-update-check289 onclick="checkUpdate289(true)" '+(update289.checking||update289.applying?'disabled':'')+'>检查更新</button><button type="button" class="small primary" data-update-apply289 onclick="applyUpdate289()" '+(!update289.target||updateBlocked289()||update289.applying?'disabled':'')+'>保存并更新</button></div></div>'}
 function updateUI289(){
  for(let el of document.querySelectorAll("[data-update-check289]"))el.disabled=update289.checking||update289.applying;
- for(let el of document.querySelectorAll("[data-update-status289]"))el.textContent=update289.status+(update289.target&&updateBlocked289()?" · 完成比赛或创建流程后可更新":"");
+ for(let el of document.querySelectorAll("[data-update-status289]"))el.textContent=update289.status+(saveSafety314.conflict?" · 存档冲突，请先导出或重新载入":update289.target&&updateBlocked289()?" · 完成比赛或创建流程后可更新":"");
  for(let el of document.querySelectorAll("[data-update-apply289]"))el.disabled=!update289.target||updateBlocked289()||update289.applying;
  let el=document.getElementById("sdUpdate289");if(!el)return;
  let show=!!update289.target&&update289.dismissed!==update289.target&&!updateBlocked289();
@@ -5092,8 +5189,9 @@ async function checkUpdate289(manual=false){
  finally{update289.checking=false;updateUI289()}
 }
 function persistForUpdate289(){
+ if(!checkSaveBaseline314())return false;
  if(!S)return true;
- try{save();return !saveError&&unpack250(localStorage.getItem(KEY)||"")===JSON.stringify(S)&&!!readSave19(KEY)}catch(e){return false}
+ try{return save()&&!saveError&&checkSaveBaseline314()&&unpack250(localStorage.getItem(KEY)||"")===JSON.stringify(S)&&!!readSave19(KEY)}catch(e){return false}
 }
 async function applyUpdate289(){
  if(update289.applying||updateBlocked289()||!update289.target)return false;
@@ -5262,10 +5360,14 @@ function writeImport296(store,key,backup,packed,safe){
  return {ok:true,backupWarning}
 }
 function importState296(d){
+ const conflictMessage="浏览器存档已变更，导入取消；可先导出本页进度并重新载入";
+ if(!checkSaveBaseline314())return {ok:false,message:saveSafety314.conflict?conflictMessage:"无法读取浏览器存档，导入取消"};
  let prior=S,oldWeek=backupWeek19,oldError=saveError,raw,packed,safe;
  try{S=migrate(d);repairCurrent210();S.version=VERSION;if(!validSave(S))throw Error("迁移后的存档无效");raw=JSON.stringify(S);packed=pack250(raw);if(unpack250(packed)!==raw)throw Error("压缩校验失败");safe=!busy()}
  catch(e){S=prior;backupWeek19=oldWeek;saveError=oldError;return {ok:false,message:"存档迁移或校验失败，已保留原进度"}}
- let r=writeImport296(localStorage,KEY,BACKUP19,packed,safe);if(!r.ok){S=prior;backupWeek19=oldWeek;saveError=oldError;return {ok:false,message:"浏览器空间不足，导入取消；原存档和恢复点保留"}}
+ let r=writeImport296(saveStore314,KEY,BACKUP19,packed,safe);
+ if(saveSafety314.conflict){S=prior;backupWeek19=oldWeek;return {ok:false,message:conflictMessage}}
+ if(!r.ok){S=prior;backupWeek19=oldWeek;saveError=oldError;return {ok:false,message:"浏览器空间不足，导入取消；原存档和恢复点保留"}}
  backupWeek19=safe&&!r.backupWarning?S.week:-1;backupLimited276=r.backupWarning;saveError=false;lastSaveBytes19=utf8Encode250(raw).length;return r
 }
 function scheduleVoiceRetry296(state,lang,error,now){
@@ -5334,5 +5436,6 @@ function releaseState300(current,worker,html){
  return {target:null,status:newerVersion289(current,worker)?"服务器版本较旧，保留 V"+current:"当前已是最新版本 V"+current}
 }
 
+startSaveSafety314();
 window.SDTest={sameCareer300,releaseState300,visibleAnchor298,eventAnchor298,overlayFit298,defaultEntryCat298,personalGroups298,selectEntryCat298,reopenEvent298,appendUnique297,loadState296,writeImport296,importState296,scheduleVoiceRetry296,retryVoiceDue296,entryEvents294,entryListData294,entryRows294,teamRow294,teamEntryMap293,teamEntry293,teamLine293,teamUpdate293,teamConfirm293,teamConflict293,voiceProfile292,tacticScoreData291,tacticScore291,refereeTokens290,voiceModes290,rememberVoice290,resetVoiceBlock290,newerVersion289,releaseVersion289,htmlVersion289,updateBlocked289,persistForUpdate289,checkUpdate289,applyUpdate289,update289,retryVoice288,mobileStats288,voiceRecovery288,guidePreference287,guideOpen287,teamQuery287,m7Metric286,m7Market286,m7TeamMatches286,m7TeamOptions286,matchLayout285,relocateScore285,m5DrawData284,m5DrawMarkup284,m5EventList284,m4PlanDays283,m4ForecastMetrics283,m4TeamMarkup283,rosterRankText282,mobileRoster282,profileActionGroup282,homeAlerts281,homeEvent281,mobileHome281,mobileMode280,formatViewport280,workerCache280,cupPlan276,weeklyPlan276,executeCup276,storePrimary276,aiCareer275,aiDevelopment275,aiAging275,fractionalGain275,compactSize274,minimumDraw274,realWins274,aiContext273,aiIntent273,aiPlans273,milestoneKind235,milestoneScore235,playMilestone235,stopMilestone235,uiSample235,playUI235,deviceVoice235,sayScore235,stopVoice235,musicScore234,renderMusic234,musicScene234,musicBuffer234,syncMusic234,stopMusic234,previewMusic234,arenaTier233,tension233,reaction233,bedSample233,cheerSample233,arenaBuffer233,arenaLevel233,syncArena233,stopArena233,renderSample232,pan232,sampleKey232,buffer232,cueList1981,pulse1981,sound1981,normalizeAudio231,gainAudio231,setAudio231,resetAudio231,audioUnlock1981,audioStop1981,previewAudio231,getAudio231:()=>({...audioPrefs231}),polish276,defaultCalendar276,calendarPool276,visible230,ui230,matchPanel275,syncMatch275,showReport275,compactOther275,eventBy274,canEditEvent274,eventContent274,rankDetail274,compactProfile273,forecast272,founderTraining272,founderBody272,detailContent272,home272,placement271,readUI271,ui271Rows,fundsUI271,noticesUI271,promotion260,finishCupWorld260,cupWorld260,seasonLeaders260,pack250,unpack250,groupRounds250,groupStand250,placement250,nationalEvents250,qualification250,countryOf250,major250,majorList250,makePersonal14,progressPersonal14,stage250,points250,aiCandidates250,honours250,needsClub240,draft240,validateDraft240,found240,calendar210,clubCalendar210,regular210,entries210,selectedEvent210,aiPool210,all230,visible230,status230,entryUnits230,projected230,risk230,prune230,calendar230,playerSchedule230,eventPoints220,rankingDetail220,requirement220,seed220,life17,aging17,retire17,season17,aiWeek17,coach17,injuries17,business16,budget16,settle16,clubTrain16,staff16,sponsor16,signEndorse16,merch16,merchQuote16,fame16,endorsementOffer16,frontIndex153,frontIntercept153,intercept153,rotation153,rotations153,continuation153,openingTarget152,serve152,doubleShot152,responsibility152,role152,PROFILE152,rotation152,initiative151,policy151,D_POLICY,doubleShot151,attackPair151,defendPair151,analysis15,heat15,reportHTML,tacticalHTML,beginSegment,finishSegment,receivePenalty15,getState:()=>copy(S),setState:x=>{S=migrate(copy(x));render()},newMatch,makeRally,awardRally,autoMatch,makePlayer,rng,grade,trainWeek,createGame,advanceWeek,skipInterval,resumeMatch,recordMatch,startOwnMatch,simulateOtherRounds,validSave,sampleVisual,TACTIC_PRESETS,develop,unlockSkills,ageFactor,migrate,effective,SKILLS,capGain,initClub,hire,addSlot,myUnits,unit,makeUnitMatch,simulateUnit,launchCupMatch,closeCup,setEntry,cp14,calendar14,next14,rank14,addPoints14,eligible14,standings14,entry14,lineup14,launch14,quick14,close14,finish14,scoreLeague14,prime14,planned14,world14};if(load()){view=S.match?'match':S.tournament||S.club?.cup||S.club?.comp14?.queue?.length?'events':'home'}render();
 </script></body></html>
