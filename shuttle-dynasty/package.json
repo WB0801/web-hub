@@ -1,0 +1,17 @@
+{
+  "name": "shuttle-dynasty-dev",
+  "private": true,
+  "version": "3.1.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:check": "node tools/build.mjs --check",
+    "dev": "node tools/preview.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:static": "node --test tests/build.test.mjs tests/static.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
+    "test:release": "node --test tests/release-scenarios.mjs"
+  },
+  "devDependencies": { "playwright-core": "1.62.1" }
+}

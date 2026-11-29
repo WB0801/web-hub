@@ -1,0 +1,127 @@
+[
+  {
+    "category": "MS",
+    "seed": 0,
+    "sha256": "1fe320a62fa886bc98c276966cd1fe93d9f54a8ab0117999b0c5c85ae069dab9"
+  },
+  {
+    "category": "MS",
+    "seed": 1,
+    "sha256": "c102862fd0c4a822b2905690a28f1d30cfedce6a0eb6476fe860884b25c7967a"
+  },
+  {
+    "category": "MS",
+    "seed": 7,
+    "sha256": "1766e3fcb65caa3deaa8ae3f864d49fe07f82708e49fc47c1d8ab99f4b8dda41"
+  },
+  {
+    "category": "MS",
+    "seed": 12345,
+    "sha256": "a3aa734d3f28f18ff15c3241145d40d85d17c69aa49491b26cd73751967d1d57"
+  },
+  {
+    "category": "MS",
+    "seed": 4294967295,
+    "sha256": "53eefa768135e43c609b47cf90e641fb4750f08db86de0ba798e86e88df17bff"
+  },
+  {
+    "category": "WS",
+    "seed": 0,
+    "sha256": "1fe320a62fa886bc98c276966cd1fe93d9f54a8ab0117999b0c5c85ae069dab9"
+  },
+  {
+    "category": "WS",
+    "seed": 1,
+    "sha256": "c102862fd0c4a822b2905690a28f1d30cfedce6a0eb6476fe860884b25c7967a"
+  },
+  {
+    "category": "WS",
+    "seed": 7,
+    "sha256": "1766e3fcb65caa3deaa8ae3f864d49fe07f82708e49fc47c1d8ab99f4b8dda41"
+  },
+  {
+    "category": "WS",
+    "seed": 12345,
+    "sha256": "a3aa734d3f28f18ff15c3241145d40d85d17c69aa49491b26cd73751967d1d57"
+  },
+  {
+    "category": "WS",
+    "seed": 4294967295,
+    "sha256": "53eefa768135e43c609b47cf90e641fb4750f08db86de0ba798e86e88df17bff"
+  },
+  {
+    "category": "MD",
+    "seed": 0,
+    "sha256": "542f08b5702cac8f2c405c77e285e675ca74fafb296da36c936430de747898f9"
+  },
+  {
+    "category": "MD",
+    "seed": 1,
+    "sha256": "c4caca9cc88fc5037ade16c0fbd5701c9a328eaa3473584fbd378b1b35ed470c"
+  },
+  {
+    "category": "MD",
+    "seed": 7,
+    "sha256": "aa212752aab128f80f9afabbbe28ddc237b448c7855bde6397d308161bf5ce02"
+  },
+  {
+    "category": "MD",
+    "seed": 12345,
+    "sha256": "976081a2c3759e7acb2dfe9b1314e62ce168be2ac9dfa34719b0f53d7d58dead"
+  },
+  {
+    "category": "MD",
+    "seed": 4294967295,
+    "sha256": "7c1802cab5effb3e628bbdc245a235f33c438667dbefdd2e3a9d3d180f1ff621"
+  },
+  {
+    "category": "WD",
+    "seed": 0,
+    "sha256": "d62a7f402359420ed51c591873f7e3d5255ac5ba11dcb00b2608fd37a6ab9133"
+  },
+  {
+    "category": "WD",
+    "seed": 1,
+    "sha256": "33d51f3c947c2d664736683b6f401952be5113a8f703676f788d6104b0033e9e"
+  },
+  {
+    "category": "WD",
+    "seed": 7,
+    "sha256": "cc72326969eecfde1ff2e53f9b06106397b6ee74767831114aaefd28bb1e7c4d"
+  },
+  {
+    "category": "WD",
+    "seed": 12345,
+    "sha256": "b1997d635454430cd035c94bcc7d663aa32618d6f58313772b69852e42ce4fa7"
+  },
+  {
+    "category": "WD",
+    "seed": 4294967295,
+    "sha256": "5e9988931bd10a23ee993955c403d98278f99d1bd274c6fa1401aca06cd49e67"
+  },
+  {
+    "category": "XD",
+    "seed": 0,
+    "sha256": "8d9c7d09bfc88776f91e970cf84f357a075b355769b462b772ef4e74d327014b"
+  },
+  {
+    "category": "XD",
+    "seed": 1,
+    "sha256": "2d15fa9d530641459274590434fb01da383cdadcec0b6b7ebdda03424646bb06"
+  },
+  {
+    "category": "XD",
+    "seed": 7,
+    "sha256": "8dab94bb04478326b0ebdf50920bb6e48f71a5b7b0832a28bd195343914836fe"
+  },
+  {
+    "category": "XD",
+    "seed": 12345,
+    "sha256": "3f5f5cacec89235002647fceda54344e4475eef2ea66cb12f02046df877c309d"
+  },
+  {
+    "category": "XD",
+    "seed": 4294967295,
+    "sha256": "311c0db0bb9e45e2421f81a03977852ac29fc5208bfa0a9b3a68438644f59325"
+  }
+]
