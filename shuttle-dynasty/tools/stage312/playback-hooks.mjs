@@ -1,12 +1,47 @@
 // Installed in a disposable browser page after loading the authentic game.
-export function installPlaybackProbe() {
+export function installPlaybackProbe({ render = false } = {}) {
   const longTasks = [];
   const frames = [];
   const saves = [];
   const writes = [];
   const baselineChecks = [];
+  const courtFrames = [];
   let previousFrame = null;
   let active = false;
+
+  if (render) {
+    let currentCourt = null;
+    function timed(work, field, owner, args) {
+      if (!currentCourt) return work.apply(owner, args);
+      const start = performance.now();
+      try { return work.apply(owner, args); }
+      finally { currentCourt[field] = performance.now() - start; }
+    }
+    if (typeof readCourtFrame315 === 'function') {
+      const extract = readCourtFrame315, paint = paintCourtFrame315;
+      readCourtFrame315 = function(...args) { return timed(extract, 'extractMs', this, args); };
+      paintCourtFrame315 = function(...args) { return timed(paint, 'paintMs', this, args); };
+    } else {
+      const extract = sampleVisual;
+      sampleVisual = function(...args) { return timed(extract, 'extractMs', this, args); };
+    }
+    const draw = drawCourt;
+    drawCourt = function(...args) {
+      if (!active) return draw.apply(this, args);
+      const start = performance.now();
+      currentCourt = { atMs:start, phase:S?.match?.phase, rally:S?.match?.rallies };
+      try { return draw.apply(this, args); }
+      finally {
+        const row = currentCourt;
+        currentCourt = null;
+        if (row.extractMs !== undefined) {
+          row.totalMs = performance.now() - start;
+          row.drawAndBridgeMs = Math.max(0, row.totalMs - row.extractMs);
+          courtFrames.push(row);
+        }
+      }
+    };
+  }
 
   if (typeof checkSaveBaseline314 === 'function') {
     const check = checkSaveBaseline314;
@@ -160,6 +195,7 @@ export function installPlaybackProbe() {
       return {
         ...timed, durationMs: endMs - beginMs,
         saves: saves.slice(), writes: writes.slice(), baselineChecks: baselineChecks.slice(),
+        ...(render ? { courtFrames: courtFrames.slice() } : {}),
         longTasks: longTasks.filter(task => task.startMs < endMs && task.startMs + task.durationMs > beginMs),
         frames: frames.filter(frame => frame.atMs > beginMs && frame.atMs - frame.gapMs < endMs),
       };

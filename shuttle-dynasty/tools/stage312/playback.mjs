@@ -10,24 +10,28 @@ import { startPreview } from '../preview.mjs';
 import { installPlaybackProbe } from './playback-hooks.mjs';
 
 const safetyStage = process.argv.includes('--stage314');
-const baselineCommit = safetyStage ? 'f7b9045' : '3da80354b5e370190ead0955beae25604cf0f865';
+const renderStage = process.argv.includes('--stage315');
+const baselineCommit = renderStage ? 'a1797c1' :
+  safetyStage ? 'f7b9045' : '3da80354b5e370190ead0955beae25604cf0f865';
 const project = new URL('../../', import.meta.url);
 const baseline = execFileSync('git', ['show', baselineCommit + ':shuttle-dynasty/index.html'], {
   cwd: fileURLToPath(project), maxBuffer: 8 * 1024 * 1024,
 });
 const candidate = await readFile(new URL('index.html', project));
 const smoke = process.argv.includes('--smoke');
-const stage = safetyStage ? 'stage314' : 'stage312';
+const stage = renderStage ? 'stage315' : safetyStage ? 'stage314' : 'stage312';
 const output = new URL('.artifacts/' + stage + (smoke ? '/playback-smoke/' : '/playback/'), project);
 const rounds = smoke ? 1 : Number(process.env.PLAYBACK_ROUNDS || 2);
-const points = smoke ? 1 : safetyStage ? 3 : 4;
+const points = smoke ? 1 : safetyStage || renderStage ? 3 : 4;
 assert.ok(Number.isInteger(rounds) && rounds > 0, 'PLAYBACK_ROUNDS must be a positive integer');
 
 const scenarios = [
   ...[1, 2, 8].map(speed => ({ name: speed + 'x', action: 'play', speed, points, fixture: 'v2.9-team-live' })),
   { name: 'skip', action: 'skip', fixture: 'v2.9-team-live' },
-  { name: 'week', action: 'week', fixture: 'cross-season-after' },
-  { name: 'found', action: 'found' },
+  ...(renderStage ? [] : [
+    { name: 'week', action: 'week', fixture: 'cross-season-after' },
+    { name: 'found', action: 'found' },
+  ]),
 ];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const fixtures = Object.fromEntries(await Promise.all(
@@ -113,7 +117,7 @@ async function perform(scenario, variant, round) {
       });
     }, date);
     await prepare(page, scenario);
-    await page.evaluate(installPlaybackProbe);
+    await page.evaluate(installPlaybackProbe, { render:renderStage });
     const before = await page.evaluate(() => playback312.snapshot());
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const timed = await page.evaluate(scenario => playback312.run(scenario), scenario);
@@ -138,6 +142,7 @@ function checkExpected(scenario, row) {
   assert.ok(row.saves.length > 0, 'at least one save must be timed');
   assert.ok(row.saves.every(save => !save.failed), 'every save must succeed');
   assert.ok(row.writes.every(write => write.success), 'every storage write must succeed');
+  if (renderStage) assert.ok(row.courtFrames.length > 0, 'at least one court frame must be timed');
   assert.equal(row.resumed.week, row.after.week);
   assert.equal(row.resumed.seed, row.after.seed);
   assert.equal(row.resumed.cash, row.after.cash);
@@ -193,6 +198,7 @@ function summarize() {
   return scenarios.flatMap(scenario => ['baseline', 'candidate'].map(variant => {
     const rows = evidence.observations.filter(row => row.name === scenario.name && row.variant === variant);
     const gaps = rows.flatMap(row => row.frames.map(frame => frame.gapMs));
+    const draws = rows.flatMap(row => row.courtFrames ?? []);
     return {
       scenario: scenario.name, variant, trials: rows.length,
       action: distribution(rows.map(row => row.durationMs)),
@@ -204,6 +210,12 @@ function summarize() {
       recoveryWrite: distribution(rows.flatMap(row => row.writes.filter(write =>
         write.kind === 'recovery').map(write => write.durationMs))),
       baselineCheck: distribution(rows.flatMap(row => row.baselineChecks ?? [])),
+      ...(renderStage ? {
+        frameExtract: distribution(draws.map(frame => frame.extractMs)),
+        canvasAndBridge: distribution(draws.map(frame => frame.drawAndBridgeMs)),
+        canvasPaint: distribution(draws.flatMap(frame => frame.paintMs === undefined ? [] : [frame.paintMs])),
+        totalDraw: distribution(draws.map(frame => frame.totalMs)),
+      } : {}),
       longTask: distribution(rows.flatMap(row => row.longTasks.map(task => task.durationMs))),
       frameGap: distribution(gaps),
       framesOver50Ms: gaps.filter(gap => gap > 50).length,

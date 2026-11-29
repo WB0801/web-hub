@@ -60,6 +60,18 @@ node tools/profile-summary.mjs --long-career-comparison
 
 Web Storage 的同步 API 特性和长任务观测阈值参照浏览器文档。Long Tasks 只报告达到其阈值的任务，rAF 间隔还会受后台节流及刷新率影响。需要分析具体堆栈时，可在 Chrome Performance 面板重新录制同一输入。[Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [长任务接口](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming) · [Chrome 性能录制](https://developer.chrome.com/docs/devtools/performance/reference)
 
+## V3.1.5A 比赛渲染验收
+
+```shell
+node --test --test-concurrency=1 tests/build.test.mjs tests/stage315-render.test.mjs tests/stage315-toast.test.mjs
+node tools/stage312/playback.mjs --stage315
+npm test
+```
+
+专项通过同一台设备上的真实 Chrome 分别加载基准 `a1797c1` 与生成版。确定性对照固定生涯时钟、比赛种子及采样时刻。PNG 使用 Chrome CPU Canvas 路径逐字节核对，同时比较源事件、站位、击球点、比分、比分提交与音频触发。定点采样和构造的决胜局边界属于自动化场景；倍速播放使用原有 RAF 和真实计时。横屏 toast 用三个独立 Chrome 视口复查，实际点击或触摸入口。实体设备的软键盘、安全区、音频和长场性能另行登记。
+
+性能运行要与其他 Chrome 测试串行。默认两轮按场景交替运行，使用同一 V2.9 团体赛进行档。帧提取为旧采样器与 v1 帧适配器各自的实测；公共绘制口径为整次绘制减帧提取，包含 DOM 文案桥接，候选另有纯 Canvas 样本。保存、相邻 RAF 间隔和 Long Tasks 各自单列。确认比分、随机种子、主档、恢复点、刷新恢复和保存顺序后再判定性能差异。`raw.json`、摘要、截图与日志位于 `.artifacts/stage315/`。
+
 ## V3.1.2 压缩试验
 
 从游戏目录运行以下命令。交替性能采样和真实游戏流程使用同一台机器与同一浏览器，分别串行执行。
