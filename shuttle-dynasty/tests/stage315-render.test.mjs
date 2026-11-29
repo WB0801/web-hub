@@ -2,10 +2,11 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from './browser-driver.mjs';
 import { startPreview } from '../tools/preview.mjs';
+import { unpack250 } from '../src/sdz250.js';
 
 const base = 'a1797c1';
 const project = new URL('../', import.meta.url);
@@ -13,6 +14,8 @@ const evidence = new URL('.artifacts/stage315/visual/', project);
 const baseline = execFileSync('git', ['show', base + ':shuttle-dynasty/index.html'], {
   cwd: fileURLToPath(project), maxBuffer: 4e6
 });
+const referenceVersion = /const VERSION='([^']+)'/.exec(baseline.toString())[1];
+const releaseVersion = JSON.parse(await readFile(new URL('package.json', project))).version;
 let browser, server;
 before(async () => {
   await mkdir(evidence, { recursive: true });
@@ -292,7 +295,16 @@ test('V3.1.5A paused frame survives orientation; skip and reload preserve persis
     delete pre.id; delete paused.id; delete resumed.id;
     results[variant] = { pre, paused, resumed };
   }
-  assert.deepEqual(results.candidate,results.baseline);
+  const slot = (value, version) => {
+    if (value===null) return null;
+    const state=JSON.parse(unpack250(value));
+    assert.equal(state.version,version);
+    delete state.version;
+    return state;
+  };
+  const comparable = (rows,version) => Object.fromEntries(Object.entries(rows).map(([key,row])=>[key,
+    {...row,saved:slot(row.saved,version),recovery:slot(row.recovery,version)}]));
+  assert.deepEqual(comparable(results.candidate,releaseVersion),comparable(results.baseline,referenceVersion));
   // Full career snapshots are asserted above. Record relevant fields and slot
   // digests to keep the evidence compact.
   const concise = ({ match,careerSeed,saved,recovery }) => {

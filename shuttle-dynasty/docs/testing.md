@@ -72,6 +72,18 @@ npm test
 
 性能运行要与其他 Chrome 测试串行。默认两轮按场景交替运行，使用同一 V2.9 团体赛进行档。帧提取为旧采样器与 v1 帧适配器各自的实测；公共绘制口径为整次绘制减帧提取，包含 DOM 文案桥接，候选另有纯 Canvas 样本。保存、相邻 RAF 间隔和 Long Tasks 各自单列。确认比分、随机种子、主档、恢复点、刷新恢复和保存顺序后再判定性能差异。`raw.json`、摘要、截图与日志位于 `.artifacts/stage315/`。
 
+## V3.1.0 发布验收
+
+```shell
+npm run build:check
+npm test
+node tools/restore-voices.mjs
+npm run test:release
+node tools/release-files.mjs
+```
+
+常规套件可在缺少可选音库的测试环境运行。正式升级专项需要四组真实 WAV/JSON 和署名，通过恢复或工作流生成取得。用 Git 固定的 V3.0.0、正式候选和更高版本标记的上一可用实现，在临时 HTTPS 源和同一浏览器配置中演练。测试报告记录主档摘要、缓存、旧页竞争、保存后继续比赛与语音完成回调。它们与人工听感、Safari、实体系统休眠和 PWA 独立模式分开记录。[最终审阅报告](stage310-report.md)
+
 ## V3.1.2 压缩试验
 
 从游戏目录运行以下命令。交替性能采样和真实游戏流程使用同一台机器与同一浏览器，分别串行执行。

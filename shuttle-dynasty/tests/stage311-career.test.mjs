@@ -7,6 +7,7 @@ import { launchBrowser } from './browser-driver.mjs';
 import { startPreview } from '../tools/preview.mjs';
 
 let browser,server;
+const currentVersion = JSON.parse(await readFile(new URL('../package.json', import.meta.url))).version;
 const read = async (name, packed=false) => gunzipSync(await readFile(new URL(
   './fixtures/stage311/'+name+(packed?'.packed.txt.gz':'.json.gz'),import.meta.url))).toString();
 const screenshots=new URL('../.artifacts/stage311/career/',import.meta.url);
@@ -29,7 +30,7 @@ test('V2.5 SDZ250 compressed local key migrates with identity, money and ledger 
   for(const k of ['created','week','cash','trophies']) assert.equal(state[k],old[k],k);
   assert.deepEqual(state.club.business16.records,old.club.business16.records);
   assert.deepEqual(state.club.roster.map(p=>p.id),old.club.roster.map(p=>p.id));
-  assert.equal(state.version,'3.0.0');
+  assert.equal(state.version,currentVersion);
   assert.equal(state.club.comp14.teams.length,120);
 });
 test('V2.9 team queue and five representatives survive interruption and score resumes',async t=>{

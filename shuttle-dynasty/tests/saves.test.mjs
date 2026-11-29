@@ -12,6 +12,7 @@ const loadState = page => page.evaluate(() => SDTest.getState());
 const stored = page => page.evaluate(() => [
   localStorage.getItem(KEY), localStorage.getItem(BACKUP19),
 ]);
+const currentVersion = JSON.parse(await readFile(new URL('../package.json', import.meta.url))).version;
 
 before(async () => {
   preview = await startPreview();
@@ -58,7 +59,7 @@ function assertLedger(state) {
   assert.equal(state.cash, balance);
 }
 
-test('V1.9 match loads at the same break and resumes in V3.0.0', async t => {
+test('V1.9 match loads at the same break and resumes in the current release', async t => {
   const page = await newPage(t);
   const raw = (await fixture('match')).toString();
   const old = JSON.parse(raw);
@@ -82,7 +83,7 @@ test('V1.9 match loads at the same break and resumes in V3.0.0', async t => {
   });
   resumed = await loadState(page);
   assert.ok(resumed.match.rallies > old.match.rallies);
-  assert.equal(resumed.version, '3.0.0');
+  assert.equal(resumed.version, currentVersion);
   await page.reload();
   assert.deepEqual((await loadState(page)).match.games, resumed.match.games);
 });
@@ -102,7 +103,7 @@ test('V1.9 club file migrates, balances its first new week, and round-trips thro
   assert.deepEqual(state.club.business16.settled, old.club.business16.settled);
   assert.deepEqual(state.club.roster.map(p => p.id), old.club.roster.map(p => p.id));
   assert.equal(state.history.length, old.history.length);
-  assert.equal(state.version, '3.0.0');
+  assert.equal(state.version, currentVersion);
   const [packed] = await stored(page);
   assert.ok(packed.startsWith('SDZ250:'));
   assert.equal(state.club.comp14.teams.length, 120);
