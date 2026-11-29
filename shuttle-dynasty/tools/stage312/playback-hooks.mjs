@@ -4,8 +4,19 @@ export function installPlaybackProbe() {
   const frames = [];
   const saves = [];
   const writes = [];
+  const baselineChecks = [];
   let previousFrame = null;
   let active = false;
+
+  if (typeof checkSaveBaseline314 === 'function') {
+    const check = checkSaveBaseline314;
+    checkSaveBaseline314 = function() {
+      if (!active) return check();
+      const start = performance.now();
+      try { return check(); }
+      finally { baselineChecks.push(performance.now() - start); }
+    };
+  }
 
   const observer = new PerformanceObserver(list => {
     for (const entry of list.getEntries()) {
@@ -148,7 +159,7 @@ export function installPlaybackProbe() {
       const { beginMs, endMs } = timed;
       return {
         ...timed, durationMs: endMs - beginMs,
-        saves: saves.slice(), writes: writes.slice(),
+        saves: saves.slice(), writes: writes.slice(), baselineChecks: baselineChecks.slice(),
         longTasks: longTasks.filter(task => task.startMs < endMs && task.startMs + task.durationMs > beginMs),
         frames: frames.filter(frame => frame.atMs > beginMs && frame.atMs - frame.gapMs < endMs),
       };

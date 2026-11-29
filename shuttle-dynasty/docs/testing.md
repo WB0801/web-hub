@@ -87,3 +87,15 @@ node tools/stage313/profile.mjs
 node tools/stage313/foundation-audit.mjs
 node tools/stage313/cross-tab.mjs
 ```
+
+## V3.1.4A 存档安全
+
+```shell
+node tools/build.mjs
+node tools/build.mjs --check
+node --test --test-concurrency=1 tests/*.test.mjs
+node tools/stage312/playback.mjs --stage314
+node tools/stage314/research.mjs
+```
+
+正式回归新增真实 Chrome 双标签和建队故障用例。后台返回可用浏览器事件注入复现遗漏通知，结果需与操作系统休眠区分。注入的配额拒绝与恢复点还原失败用于覆盖故障分支，不依赖设备真实配额。近同时写入测试核对后续保护，页面关闭及旧版混用也单独运行。性能模式以 `f7b9045` 为基准，串行交替测量实际比赛、周推进和建队，对照双槽字节与保存次数。研究工具独立运行，其异步路径不属于游戏。[双标签验证](stage314-tabs.md) · [V3.1.4B 候选](stage314b-options.md)

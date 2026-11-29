@@ -9,16 +9,18 @@ import { launchBrowser } from '../../tests/browser-driver.mjs';
 import { startPreview } from '../preview.mjs';
 import { installPlaybackProbe } from './playback-hooks.mjs';
 
-const baselineCommit = '3da80354b5e370190ead0955beae25604cf0f865';
+const safetyStage = process.argv.includes('--stage314');
+const baselineCommit = safetyStage ? 'f7b9045' : '3da80354b5e370190ead0955beae25604cf0f865';
 const project = new URL('../../', import.meta.url);
 const baseline = execFileSync('git', ['show', baselineCommit + ':shuttle-dynasty/index.html'], {
   cwd: fileURLToPath(project), maxBuffer: 8 * 1024 * 1024,
 });
 const candidate = await readFile(new URL('index.html', project));
 const smoke = process.argv.includes('--smoke');
-const output = new URL(smoke ? '.artifacts/stage312/playback-smoke/' : '.artifacts/stage312/playback/', project);
+const stage = safetyStage ? 'stage314' : 'stage312';
+const output = new URL('.artifacts/' + stage + (smoke ? '/playback-smoke/' : '/playback/'), project);
 const rounds = smoke ? 1 : Number(process.env.PLAYBACK_ROUNDS || 2);
-const points = smoke ? 1 : 4;
+const points = smoke ? 1 : safetyStage ? 3 : 4;
 assert.ok(Number.isInteger(rounds) && rounds > 0, 'PLAYBACK_ROUNDS must be a positive integer');
 
 const scenarios = [
@@ -201,6 +203,7 @@ function summarize() {
         write.kind === 'primary').map(write => write.durationMs))),
       recoveryWrite: distribution(rows.flatMap(row => row.writes.filter(write =>
         write.kind === 'recovery').map(write => write.durationMs))),
+      baselineCheck: distribution(rows.flatMap(row => row.baselineChecks ?? [])),
       longTask: distribution(rows.flatMap(row => row.longTasks.map(task => task.durationMs))),
       frameGap: distribution(gaps),
       framesOver50Ms: gaps.filter(gap => gap > 50).length,
