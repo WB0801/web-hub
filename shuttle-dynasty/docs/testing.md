@@ -59,3 +59,19 @@ node tools/profile-summary.mjs --long-career-comparison
 实体设备人工验收与待解决问题见 [问题登记](open-items.md)。阶段审阅包在提交后通过 `python tools/package-stage.py V3.1.1 --base faaca83 --output <目标ZIP路径>` 生成，包含源码补丁、提交信息、测试输入与已记录证据，并逐文件校验。依赖安装目录由锁文件重建。
 
 Web Storage 的同步 API 特性和长任务观测阈值参照浏览器文档。Long Tasks 只报告达到其阈值的任务，rAF 间隔还会受后台节流及刷新率影响。需要分析具体堆栈时，可在 Chrome Performance 面板重新录制同一输入。[Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [长任务接口](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming) · [Chrome 性能录制](https://developer.chrome.com/docs/devtools/performance/reference)
+
+## V3.1.2 压缩试验
+
+从游戏目录运行以下命令。交替性能采样和真实游戏流程使用同一台机器与同一浏览器，分别串行执行。
+
+```shell
+node tools/stage312/bench.mjs
+node --test --test-concurrency=1 tests/*.test.mjs
+node tools/stage312/playback.mjs
+```
+
+微基准原版压缩函数固定于 `3da8035`。整页复测从同一提交读取原版 HTML，从工作目录读取待测版本。通过 `--smoke` 检查环境和脚本可达性。正式数据存于 `.artifacts/stage312/`。设备规格、重复次数、内存含义和时间门槛见 [阶段报告](stage312-report.md)。
+
+审阅包的 `review/prior-archive.json` 列出从 V3.1.1 审阅包原样沿用的大型素材和测试档，以及每个相对路径的 SHA-256。若从 ZIP 复现，解压后按这些路径补齐素材和数据。整页性能测试还需要包含 `3da8035` 的 Git 检出。
+
+在正式 V3.0.0 的发布提交上运行线上文件摘要核验。压缩优化分支的候选 HTML 与在线文件的摘要不同，线上状态验证以发布提交为准。
