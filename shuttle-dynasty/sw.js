@@ -1,4 +1,4 @@
-const CACHE='shuttle-dynasty-v3.1.0';
+const CACHE='shuttle-dynasty-v3.1.1';
 const ROOT=new URL('./',self.location.href);
 const INDEX=new URL('index.html',ROOT).href,VERSION=CACHE.slice('shuttle-dynasty-v'.length);
 const FILES=['logo.svg','home-hero.webp','founder-male.webp','founder-female.webp','icon.svg','icon-180.png','icon-192.png','icon-512.png','manifest.webmanifest'];
