@@ -9,6 +9,7 @@ const paths = {
   codec: 'src/sdz250.js',
   court: 'src/court-renderer.js',
   event: 'src/event-results.js',
+  mobile: 'src/mobile-ui.css',
   html: 'index.html',
   manifest: 'build-manifest.json'
 };
@@ -18,6 +19,7 @@ const codecDeclaration = new RegExp('^function (' + codecNames.join('|') + ')\\s
 export const marker = '/* @build:sdz250 */\n';
 export const courtMarker = '/* @build:court-renderer */\n';
 export const eventMarker = '/* @build:event-results */\n';
+export const mobileMarker = '/* @build:mobile-ui */\n';
 const modules = [
   { path:paths.court, slot:courtMarker, label:'Court', names:['createCourtRenderer315','makeCourtFrame315'] },
   { path:paths.event, slot:eventMarker, label:'Event', names:['eventResult321','resultCard321'] }
@@ -30,8 +32,20 @@ function validateText(text, path) {
   }
 }
 
-export function renderGame(template, codec, court, event) {
+export function renderGame(template, codec, court, event, mobile) {
   validateText(template, paths.template);
+  const templateHash = sha256(template);
+  if (mobile !== undefined || template.includes(mobileMarker)) {
+    if (mobile === undefined) throw Error('Mobile stylesheet source is required');
+    validateText(mobile, paths.mobile);
+    const parts = template.split(mobileMarker);
+    if (parts.length !== 2) throw Error('Mobile marker must occur exactly once');
+    if (parts[0].lastIndexOf('<style>') <= parts[0].lastIndexOf('</style>') || !parts[1].includes('</style>')) {
+      throw Error('Mobile marker must be inside the inline stylesheet');
+    }
+    if (/<\/style[\s>]/i.test(mobile)) throw Error('Mobile stylesheet contains a closing tag');
+    template = parts.join(mobile);
+  }
   validateText(codec, paths.codec);
   const pieces = template.split(marker);
   if (pieces.length !== 2) throw Error('Codec marker must occur exactly once');
@@ -45,7 +59,8 @@ export function renderGame(template, codec, court, event) {
   const scriptBody = opening + '<script>'.length;
   const closing = template.indexOf('</script>', scriptBody);
   let html = inlineClassic(template, marker, classic, 'Codec');
-  const sources = { [paths.template]: sha256(template), [paths.codec]: sha256(codec) };
+  const sources = { [paths.template]: templateHash, [paths.codec]: sha256(codec),
+    ...(mobile === undefined ? {} : { [paths.mobile]: sha256(mobile) }) };
   for (const [module, source] of modules.map((m,i)=>[m,[court,event][i]])) {
     const {path,slot,label,names}=module;
     if (source===undefined&&!template.includes(slot)) continue;
@@ -113,9 +128,9 @@ async function replaceFile(path, content) {
 
 export async function buildGame(project, { check = false } = {}) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-  const [template, codec, court, event] = await Promise.all([paths.template, paths.codec, paths.court, paths.event]
+  const [template, codec, court, event, mobile] = await Promise.all([paths.template, paths.codec, paths.court, paths.event, paths.mobile]
     .map(async name => decoder.decode(await readFile(resolve(project, name)))));
-  const { html, manifest } = renderGame(template, codec, court, event);
+  const { html, manifest } = renderGame(template, codec, court, event, mobile);
   const outputs = [
     [paths.html, Buffer.from(html)],
     [paths.manifest, Buffer.from(JSON.stringify(manifest, null, 2) + '\n')]

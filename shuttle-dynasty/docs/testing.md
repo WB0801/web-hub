@@ -127,3 +127,16 @@ node tools/stage314/research.mjs
 ```
 
 正式回归新增真实 Chrome 双标签和建队故障用例。后台返回可用浏览器事件注入复现遗漏通知，结果需与操作系统休眠区分。注入的配额拒绝与恢复点还原失败用于覆盖故障分支，不依赖设备真实配额。近同时写入测试核对后续保护，页面关闭及旧版混用也单独运行。性能模式以 `f7b9045` 为基准，串行交替测量实际比赛、周推进和建队，对照双槽字节与保存次数。研究工具独立运行，其异步路径不属于游戏。[双标签验证](stage314-tabs.md) · [V3.1.4B 候选](stage314b-options.md)
+
+## V3.2.2 Mobile First
+
+```shell
+node tools/build.mjs --check
+node --test --test-concurrency=1 tests/stage322-mobile.test.mjs
+node --test --test-concurrency=1 tests/*.test.mjs
+node --test tests/release-scenarios.mjs
+```
+
+移动专项从 Git 对象 `9e5682a` 取得同一地址、同一合成档的基线 HTML。预览与注入仅用于本地测试上下文。它在 Chrome 的 320、375、390、430px 触控视口验证长名字、筛选、训练保存、弹层与关闭后焦点；在横屏、平板和桌面验证导航与操作；在注入 CSS 安全区的视口核对布局。旧赛事专项继续验证首轮出局、十六强、冠军、三局列对齐及历史状态。新证据位于 `.artifacts/stage322/`。`SD322_BASELINE_ONLY=1` 可独立采集改动前的走查，完整前后比较使用默认命令。需要包含该基线的 Git 检出。
+
+浏览器性能从高频导航按同一路线重建页面，同一路线预热一次后保留五轮原始样本。长任务记录包含预热。训练单独记录一次点击的处理耗时和主档写入，阈值与本机限制见阶段报告。安全区注入及桌面 Chrome 触控视口用于自动回归。实体 iPhone、Android、Safari 与 PWA 全屏实际遮挡继续按人工脚本复验。

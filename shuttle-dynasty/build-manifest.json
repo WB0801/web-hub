@@ -2,12 +2,13 @@
   "schema": 1,
   "algorithm": "sha256",
   "sources": {
-    "src/game.template.html": "c71ea9ca63534149427fb46528c0a9e9a98abfa1cefd5a1f327071edc45762eb",
+    "src/game.template.html": "26484db11102d33cf5cdd09735e027d873cd146eb07ebdbf6650969851caea68",
     "src/sdz250.js": "6564ffab622e4f01824c222d63eb00277ae85ba4c123d01e488254aca989bc29",
+    "src/mobile-ui.css": "4d5da3141e8e3b58ea1915ddef2d1278c828243a6fc518cd545f8273005f065f",
     "src/court-renderer.js": "3d1aedb47f9dbe2f093acaa51773c0994d2a2d66d1de12eab03c046d80f1c161",
-    "src/event-results.js": "34525074f8149e1cf4452ec1f6ab52a4fc9b02da6206cba4af268f78e09f72ee"
+    "src/event-results.js": "02d592c6a0d7f045293a3f97a0fb9daa0799d49e953c4c4b7e20d98dd3945f7a"
   },
   "outputs": {
-    "index.html": "de63284b9dac37bfcb43c31465afa31b080ce948b0afb7f5f67e954202bff2bf"
+    "index.html": "8ee7cd05a4e93d0ff5b90638c660e9df050c6c33d4e1be98ffe7273f88495df0"
   }
 }

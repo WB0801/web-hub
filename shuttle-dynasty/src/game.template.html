@@ -489,14 +489,6 @@ button.atlas265matchlink:hover:not(:disabled){background:transparent;transform:n
  body:not(.titleMode207):not(.matchmode93) header .headerinfo #ui271Bell{grid-area:1/4;width:44px;height:44px;min-height:44px;min-width:44px;justify-self:end}
  body:not(.titleMode207):not(.matchmode93) header .headerinfo :is(#quickCalendar256,#ui271Funds) span{display:block!important;font-size:10px!important;white-space:nowrap;line-height:1.15}
  body:not(.titleMode207):not(.matchmode93) header .headerinfo :is(#quickCalendar256,#ui271Funds) strong{max-width:none!important;overflow:visible;text-overflow:clip;font-size:clamp(11px,3.1vw,14px)!important;line-height:1.15;white-space:normal;overflow-wrap:anywhere;color:#fff}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo .nextEvent262{grid-area:2/1/3/4;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;align-content:center;min-height:44px;padding:5px 8px;max-width:none!important;text-align:left}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo .nextEvent262 span{font-size:9px!important;grid-column:1;white-space:normal}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo .nextEvent262 strong{font-size:12px!important;grid-column:1/-1;grid-row:2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo .nextEvent262 small{grid-column:2;grid-row:1;font-size:9px!important;white-space:normal;text-align:right;max-width:140px}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo #quickHonours256{grid-area:2/4;display:grid!important;min-width:44px!important;min-height:44px;justify-items:center;align-content:center;padding:2px}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo #quickHonours256 strong{font-size:11px!important;white-space:normal;overflow:visible;text-align:center;max-width:none!important}
- body:not(.titleMode207):not(.matchmode93) header .headerinfo #quickHonours256 span{display:none!important}
- body:not(.titleMode207):not(.matchmode93) header:not(.m1Next) .headerinfo #quickHonours256{grid-area:2/1/3/5;min-height:32px}
  body:not(.titleMode207):not(.matchmode93) header.m1Empty{display:flex;min-height:calc(48px + var(--m1-safe-top))!important}
  body:not(.titleMode207):not(.matchmode93) header.m1Empty .brand{width:100px}
  body:not(.matchmode93) .management204 .actionhead92{top:var(--m1-header-height)!important;z-index:4}
@@ -1055,6 +1047,7 @@ button.atlas265matchlink:hover:not(:disabled){background:transparent;transform:n
  .event321actions :only-child{grid-column:1/-1}
  .event321side{grid-template-columns:minmax(0,1fr) repeat(3,2.5rem)}
 }
+/* @build:mobile-ui */
 </style></head><body><header><div class="brand"><img class="brand91" src="logo.svg" alt="羽林之巅 Shuttle Dynasty"><small class="version91">V3.1.0</small></div><div class="headerinfo" id="headerinfo"></div></header><div id="app"></div><div id="ui271Host"></div><section id="sdUpdate289" role="status" aria-live="polite" hidden></section><div id="toast" class="toast hide" role="status"></div><input id="importfile" type="file" accept="application/json,.json" class="filein"><script>
 'use strict';
 const VERSION='3.1.0', KEY='shuttle-dynasty-v1', clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), round=v=>Math.round(v*10)/10, esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=v=>'RM '+Math.round(v).toLocaleString('en-MY'), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), copy=o=>JSON.parse(JSON.stringify(o));
@@ -2879,7 +2872,7 @@ function refreshRow1995(p){let root=document.getElementById('trainingRows1995');
 function edit1995(id,k,v){if(busy())return;let p=playerBy(id);if(!p||p.injury>0)return;if(k==='intensity'){if(!['light','normal','hard'].includes(v))return;p.intensity=v}else if(k==='guide'){if(!Object.hasOwn(GUIDE,v))return;p.guide=v}else{if(!TRAIN.some(t=>t.id===k)||!Number.isInteger(v)||v<0||v>5||Object.values(p.plan).reduce((a,b)=>a+b,0)-p.plan[k]+v>5)return;p.plan[k]=v}save();refreshRow1995(p)}
 function apply1995(p,competition){let r=rec1995(p,competition);if(r.injured)return false;p.plan=copy(r.plan);p.intensity=r.intensity;p.guide=r.guide;return true}
 function recommendOne1995(id){if(busy())return;let p=playerBy(id);if(!p||!apply1995(p,competition1995().has(id)))return;save();refreshRow1995(p)}
-function recommendAll1995(){if(busy())return;let c=competition1995();for(let p of activeRoster())apply1995(p,c.has(p.id));save();let root=document.getElementById('trainingRows1995');if(root?.children){let open=new Set(Array.from(root.children).filter(x=>x.querySelector('details')?.open).map(x=>x.dataset.trainId));root.outerHTML=rows1995();let next=document.getElementById('trainingRows1995');if(next?.children)for(let x of next.children)if(open.has(x.dataset.trainId))x.querySelector('details').open=true}}
+function recommendAll1995(){if(busy()||!checkSaveBaseline314())return false;let c=competition1995();for(let p of activeRoster())apply1995(p,c.has(p.id));const stored=save();let root=document.getElementById('trainingRows1995');if(root?.children){let open=new Set(Array.from(root.children).filter(x=>x.querySelector('details')?.open).map(x=>x.dataset.trainId));root.outerHTML=rows1995();let next=document.getElementById('trainingRows1995');if(next?.children)for(let x of next.children)if(open.has(x.dataset.trainId))x.querySelector('details')?.setAttribute('open','')}return stored}
 function unique1995(name,g,id){if(!S?.club||!(/^(free|ai14-|life17-)/.test(id)))return name;let state=NAME1995.get(S);if(!state){state=new Set();NAME1995.set(S,state)}let c=S.club,used=new Set([...state,...(c.roster||[]).map(p=>p.name),...(c.market||[]).map(p=>p.name),...(c.comp14?.teams||[]).flatMap(t=>t.roster.map(p=>p.name)),...(c.life17?.free||[]).map(p=>p.name)]);if(used.has(name)){let pool=SURNAMES.flatMap(s=>(g==='男'?GIVEN_M:GIVEN_F).map(n=>s+n)),off=Array.from(id).reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,0)%pool.length,next=Array.from({length:pool.length},(_,i)=>pool[(off+i)%pool.length]).find(n=>!used.has(n));if(next)name=next;else{let i=2;while(used.has(name+i))i++;name+=i}}state.add(name);return name}
 function gen1995(id,g,base,r=cr){let name=unique1995(pick(SURNAMES,r)+pick(g==='男'?GIVEN_M:GIVEN_F,r),g,id);return normalizeP(makePlayer(name,g,17+Math.floor(r()*10),r()<.17?'左手':'右手',pick(Object.keys(STYLES),r),base,r,id))}
 clubTraining=page1995;genAthlete=gen1995;
@@ -3142,15 +3135,30 @@ clubTraining=page1995;genAthlete=gen1995;
  const primary=['home','roster','training','events'];
  function navModel(keys,current){let visible=keys.filter(k=>primary.includes(k));if(!keys.includes('roster'))visible=keys.filter(k=>['home','player','training','events'].includes(k));return {visible,more:keys.filter(k=>!visible.includes(k)),activeMore:!visible.includes(current)}}
  function key(b){return b.getAttribute('onclick')?.match(/^go\('([^']+)'\)$/)?.[1]}
- function setMore(open){state().more=open;let panel=document.getElementById('navMore204'),button=document.getElementById('navToggle204');if(panel)panel.hidden=!open;if(button){button.setAttribute('aria-expanded',String(open));button.classList.toggle('open204',open)}}
+ function setMore(open,restoreFocus=true){
+  state().more=open;
+  const panel=document.getElementById('navMore204'),button=document.getElementById('navToggle204');
+  if(panel)panel.hidden=!open;
+  if(button){button.setAttribute('aria-expanded',String(open));button.classList.toggle('open204',open)}
+  if(open)panel?.querySelector('button')?.focus({preventScroll:true});
+  else if(restoreFocus)button?.focus({preventScroll:true});
+ }
  window.toggleMore204=()=>setMore(!state().more);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&state().more){e.preventDefault();setMore(false)}
+ });
+ document.addEventListener('pointerdown',e=>{
+  if(state().more&&!e.target.closest?.('#navMore204,#navToggle204'))setMore(false,false);
+ });
+ matchMedia('(orientation:portrait)').addEventListener('change',()=>{if(state().more)setMore(false,false)});
  function organizeNav(nav){
   const buttons=[...nav.querySelectorAll(':scope > button')].filter(b=>key(b)),keys=buttons.map(key),model=navModel(keys,view),by=new Map(buttons.map(b=>[key(b),b])),foot=nav.querySelector('.foot');
   if(!buttons.length)return;
   for(let n of nav.querySelectorAll(':scope > .navgroup18'))n.remove();
   for(const [name,ids] of groups){let present=ids.filter(k=>by.has(k));if(!present.length)continue;let label=document.createElement('div');label.className='navgroup18';label.textContent=name;nav.insertBefore(label,foot);for(let k of present){let b=by.get(k);b.classList.add(model.visible.includes(k)?'navPrimary204':'navSecondary204');nav.insertBefore(b,foot)}}
   const toggle=document.createElement('button');toggle.id='navToggle204';toggle.type='button';toggle.className='navToggle204'+(model.activeMore?' active':'');toggle.setAttribute('aria-label','更多功能');toggle.setAttribute('aria-controls','navMore204');toggle.setAttribute('aria-expanded',String(state().more));toggle.innerHTML='<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="navtext">更多</span>';toggle.onclick=()=>setMore(!state().more);nav.insertBefore(toggle,foot);
-  const panel=document.createElement('section');panel.id='navMore204';panel.className='navMore204';panel.hidden=!state().more;panel.setAttribute('aria-label','更多功能');panel.innerHTML='<div class="between"><b>更多功能</b><button class="small" onclick="toggleMore204()">关闭</button></div>';let grid=document.createElement('div');grid.className='navMoreGrid204';for(let k of model.more){let clone=by.get(k).cloneNode(true);clone.classList.remove('navSecondary204');clone.classList.add('navMoreItem204');clone.onclick=()=>{state().more=false;go(k)};grid.appendChild(clone)}panel.appendChild(grid);nav.after(panel);
+  toggle.setAttribute('aria-haspopup','dialog');
+  const panel=document.createElement('section');panel.id='navMore204';panel.className='navMore204';panel.hidden=!state().more;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','更多功能');panel.innerHTML='<div class="between"><b>更多功能</b><button class="small" onclick="toggleMore204()">关闭</button></div>';let grid=document.createElement('div');grid.className='navMoreGrid204';for(let k of model.more){let clone=by.get(k).cloneNode(true);clone.classList.remove('navSecondary204');clone.classList.add('navMoreItem204');clone.onclick=()=>{state().more=false;go(k)};grid.appendChild(clone)}panel.appendChild(grid);nav.after(panel);
  }
  function matches(p,q=state().query,filter=state().filter){let match=!q.trim()||[p.name,STYLES[p.style]?.name,...roles1995(p).map(k=>CAT[k])].join(' ').toLowerCase().includes(q.trim().toLowerCase());if(!match)return false;return filter==='all'||(filter==='competition'&&competition1995().has(p.id))||(filter==='tired'&&p.fitness<65)||(filter==='injured'&&p.injury>0)}
  function filterRows(){let root=document.getElementById('trainingRows1995'),count=document.getElementById('trainCount204');if(!root)return;let n=0;for(const el of root.children){let p=playerBy(el.dataset.trainId);if(!p)continue;el.hidden=!matches(p);if(!el.hidden)n++}if(count)count.textContent=`${n} / ${activeRoster().length} 名球员`}
@@ -3163,7 +3171,7 @@ clubTraining=page1995;genAthlete=gen1995;
  row1995=function(p,competition,locked){let old=cache;cache={p,rec:new Map(),preview:new Map()};try{return base.row(p,competition,locked)}finally{cache=old}};
  const oldRefresh=refreshRow1995,oldAll=recommendAll1995;
  refreshRow1995=function(p){oldRefresh(p);filterRows()};
- recommendAll1995=function(){oldAll();filterRows()};
+ recommendAll1995=function(){const saved=oldAll();filterRows();return saved};
  go=function(v){state().more=false;return base.go(v)};
  function improveTables(main){for(let wrap of main.querySelectorAll('.sq201scroll,.biz203scroll,.tablewrap')){if(wrap.querySelector('table')){wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','可横向滚动的数据表')}}}
  render=function(){base.render();if(!S)return;state();if(view==='match'){state().more=false;return}let nav=document.querySelector('aside'),main=document.getElementById('main');if(nav){nav.setAttribute('aria-label','游戏导航');organizeNav(nav)}if(!main)return;main.classList.add('management204');if(view==='training'&&S.club)trainingToolbar(main);improveTables(main);for(let b of main.querySelectorAll('.sq201tabs button,.biz203tabs button'))b.setAttribute('aria-pressed',String(b.classList.contains('active')));};
@@ -3316,29 +3324,30 @@ function syncInterval211(m){
  const base={header,row:row1995,training:trainingPage,refresh:refreshRow1995,all:recommendAll1995,rec:rec1995};
  function schedule(){
   if(!S)return [];
-  if(!S.club){let t=S.tournament,e=t||nextEvent();if(!e)return [];return [{kind:'personal',id:e.id,name:e.name,week:e.week,ids:t||S.entered?[S.player.id]:[],count:t||S.entered?1:0,status:t?(t.finished?'待确认赛果':'进行中'):S.entered?'已报名':'待报名'}]}
+  if(!S.club){let t=S.tournament,e=t||nextEvent();if(!e)return [];const phase=t?eventPhase322(t,S.match,true):null;return [{kind:'personal',id:e.id,name:e.name,week:e.week,ids:t||S.entered?[S.player.id]:[],count:t||S.entered?1:0,status:phase?.label||(S.entered?'已报名':'待报名'),phase}]}
   let c=S.club.comp14;
   if(!c){let e=nextEvent(),u=S.club.entry&&myUnits(S.club.entry.cat).find(u=>u.id===S.club.entry.id);return [{kind:'personal',name:e.name,week:e.week,ids:u?.ids||[],count:u?1:0,status:u?'已报名':'待报名'}]}
   let list=[],now=S.week,season=year(),line=line14(),teamIds=Object.values(line).flatMap(u=>u.ids),validTeam=Object.keys(line).length>=3,queue=c.queue||[];
-  if(S.club.cup)list.push({kind:'personal',name:S.club.cup.event?.name||'个人赛事',week:now,ids:[],count:0,status:'进行中'});
-  for(const j of queue){let u=j.kind==='personal'?j.units?.[j.own]:null;list.push({kind:j.kind,name:j.kind==='personal'?(j.event?.name||'个人赛')+' · '+(CAT[j.cat]||''):j.kind==='league'?'俱乐部联赛':'年度俱乐部杯',week:now,ids:u?.ids||Object.values(j.line||{}).flatMap(q=>q.ids||[]),count:1,status:j.done?'待确认赛果':'进行中'})}
+  if(S.club.cup)list.push({kind:'personal',name:S.club.cup.name||'个人赛事',week:now,ids:[],count:1,phase:eventPhase322(S.club.cup,S.match,true)});
+  for(const [i,j] of queue.entries()){let u=j.kind==='personal'?j.units?.[j.own]:null;list.push({kind:j.kind,name:j.kind==='personal'?(j.event?.name||'个人赛')+' · '+(CAT[j.cat]||''):j.kind==='league'?'俱乐部联赛':'年度俱乐部杯',week:now,ids:u?.ids||Object.values(j.line||{}).flatMap(q=>q.ids||[]),count:1,phase:eventPhase322(j,S.match,i===0)})}
   for(let y=season;y<=season+1;y++){for(const x of all230(y)){if(x.week<now||x.week===now&&queue.length)continue;let us=entryUnits230(x),status=status230(x)[0];if(status==='已结算'||status==='已结束'||x.pending)continue;list.push({kind:x.kind,id:x.id,name:x.name,week:x.week,ids:us.flatMap(v=>v.u.ids),count:us.length,status})}}
-  return list.sort((a,b)=>a.week-b.week||Number(b.status==='进行中')-Number(a.status==='进行中')||Number(b.count>0)-Number(a.count>0));
+  for(const row of list)if(row.phase)row.status=row.phase.label;
+  return list.sort((a,b)=>a.week-b.week||Number(!!b.phase?.active)-Number(!!a.phase?.active)||Number(b.count>0)-Number(a.count>0));
  }
  const label=e=>`S${Math.floor((e.week-1)/52)+1} · W${(e.week-1)%52+1}`;
- const countdown=e=>e.status==='进行中'||e.status==='待确认赛果'?e.status:e.week===S.week?'本周':`${e.week-S.week}周后`;
- function headerEvent(){let list=schedule();return list.find(e=>['进行中','待确认赛果'].includes(e.status))||list.find(e=>e.count>0)||list.find(e=>e.status==='可报名'||e.status==='待报名')||list[0]}
+ const countdown=e=>e.phase?.label||(e.week===S.week?'本周':`${e.week-S.week}周后`);
+ function headerEvent(){let list=schedule();return list.find(e=>e.phase?.active)||list.find(e=>e.count>0)||list.find(e=>e.status==='可报名'||e.status==='待报名')||list[0]}
  function upcoming(p){return schedule().find(e=>e.ids.includes(p.id))||null}
  function risk(p,competition){let e=upcoming(p),near=!!e&&e.week-S.week<=1,forecast=preview1995(p,p.plan,p.intensity,p.guide,competition).p.fitness,warning=forecast<(near||competition?88:65);return {e,near,forecast,warning}}
  function rowNote(p,competition){let a=risk(p,competition);if(p.injury>0)return `<small class="trainRisk215 danger215">伤病康复 · 暂勿加负荷${a.e?' · '+esc(countdown(a.e))+'参赛':''}</small>`;if(!a.e&&!a.warning)return '';let msg=a.e?`${countdown(a.e)} · ${a.e.name}`:'本周预计体能偏低';if(a.warning)msg+=` · 预计${Math.round(a.forecast)}%，建议减量或降低强度`;else if(a.near)msg+=' · 备赛目标≥88%';return `<small class="trainRisk215 ${a.warning?'danger215':a.near?'ready215':''}">${esc(msg)}</small>`}
  function banner(){let es=schedule(),e=es[0],registered=es.find(x=>x.ids.length>0),comp=competition1995(),risks=activeRoster().map(p=>({p,...risk(p,comp.has(p.id))})).filter(x=>x.warning&&x.p.injury<=0),near=risks.filter(x=>x.near);if(!e)return '';return `<div class="trainEvent215"><div><small>下一场赛事 · ${label(e)}</small><b>${esc(e.name)} <span>${esc(countdown(e))}</span></b><small>${esc(e.status)}${registered&&registered!==e?' · 最近已报名：'+esc(registered.name)+'（'+esc(countdown(registered))+'）':''}</small></div><button class="small" onclick="managerEvent200('${e.kind}')">赛事中心 ›</button></div><div class="trainWarnings215 ${near.length?'danger215':risks.length?'caution215':''}"><b>${near.length?`${near.length}名备赛球员预计体能不足`:risks.length?`${risks.length}名球员预计体能偏低`:'备赛体能提醒'}</b><span>${near.length?esc(near.map(x=>x.p.name+' '+Math.round(x.forecast)+'%').join('、'))+'。建议调整训练，目标至少88%。':risks.length?esc(risks.map(x=>x.p.name+' '+Math.round(x.forecast)+'%').join('、'))+'。建议降低负荷。':'已报名球员在赛前一周及本周将标记备赛状态。'}</span><small>预计体能为本周训练结算值；本周参赛者已计入赛事预留，不含比赛实际消耗。提醒不会阻止推进。</small></div>`}
- header=function(){base.header();let h=document.getElementById('headerinfo');if(!h)return;h.classList.remove('clubHeader215');if(!S)return;let e=headerEvent();if(!e)return;h.classList.add('clubHeader215');h.insertAdjacentHTML('afterbegin',`<button class="nextEvent215 nextEvent262 ${e.count?'registered262':'unregistered262'}" onclick="managerEvent200('${e.kind}','${e.id||''}')" title="${esc(e.name+' · '+label(e)+' · '+e.status)}"><span>${e.count?'下一场比赛':'下一场赛事'} · ${esc(countdown(e))}</span><strong>${esc(e.name)}</strong><small>${label(e)} · ${esc(e.status)}</small></button>`)}
+ header=function(){base.header();let h=document.getElementById('headerinfo');if(!h)return;h.classList.remove('clubHeader215');if(!S)return;let e=headerEvent();if(!e)return;h.classList.add('clubHeader215');h.insertAdjacentHTML('afterbegin',`<button data-event-phase322="${e.phase?.key||'calendar'}" class="nextEvent215 nextEvent262 ${e.count?'registered262':'unregistered262'}" onclick="managerEvent200('${e.kind}','${e.id||''}')" title="${esc(e.name+' · '+label(e)+' · '+e.status)}"><span>${esc(e.phase?.label||(e.count?'下一场比赛 · ':'下一场赛事 · ')+countdown(e))}</span><strong>${esc(e.name)}</strong><small>${label(e)} · ${esc(e.status)}</small></button>`)}
  row1995=function(p,competition,locked){let out=base.row(p,competition,locked),note=rowNote(p,competition);return out.replace(/(<div class="trainStatus1995">[\s\S]*?)(<\/div><div class="trainControls1995">)/,(_,a,b)=>a+note+b)};
  rec1995=function(p,competition=false){let e=S?.club?upcoming(p):null;if(!competition&&e&&e.week-S.week<=1&&e.week>=S.week){let r=base.rec(p,true);return {...r,reason:r.injured?r.reason:r.reason+' · 临近赛事'}}return base.rec(p,competition)};
  trainingPage=function(){let out=base.training();return S.club?out.replace('<section class="panel trainBoard1995">','<section class="panel trainBoard1995"><div id="trainSchedule215">'+banner()+'</div>'):out};
  function refreshBanner(){let el=document.getElementById('trainSchedule215');if(el)el.innerHTML=banner()}
  refreshRow1995=function(p){base.refresh(p);refreshBanner()};
- recommendAll1995=function(){base.all();refreshBanner()};
+ recommendAll1995=function(){const saved=base.all();refreshBanner();return saved};
  window.scheduleChecks215={schedule,upcoming,risk,banner,rowNote,headerEvent};
 })();
 const COUNTRY219={"MAS":"马来西亚","CHN":"中国","JPN":"日本","KOR":"韩国","INA":"印度尼西亚","DEN":"丹麦","IND":"印度","THA":"泰国","SGP":"新加坡","FRA":"法国","GER":"德国","ENG":"英格兰","CAN":"加拿大","NED":"荷兰","VIE":"越南","ESP":"西班牙","USA":"美国","BRA":"巴西","AUS":"澳大利亚","NZL":"新西兰","EGY":"埃及","RSA":"南非","NGR":"尼日利亚"};
@@ -3545,7 +3554,7 @@ function positionUI271(){
  if(mobile||landscape){
    node.style.removeProperty("left");node.style.removeProperty("top");node.style.removeProperty("max-width");
    let fit=overlayFit298(vh,window.innerHeight,oy,landscape);node.style.maxHeight=fit.maxHeight+"px";
-   node.style.bottom="max(calc(8px + env(safe-area-inset-bottom,0px)), "+fit.bottom+"px)";return
+   node.style.bottom="max(calc(8px + var(--m1-safe-bottom)), "+fit.bottom+"px)";return
  }
  if(effective!=="popover"){
    node.style.removeProperty("left");node.style.removeProperty("top");node.style.removeProperty("max-width");
@@ -3603,7 +3612,7 @@ function home272(){let p=S.player,ps=S.club?activeRoster():[p],e=window.schedule
 return pageHead("HOME",S.club?esc(S.club.name):"生涯首页","S"+year()+" · W"+weekNo(),S.club?progressClub():progressButton())+'<div id="home272"><section class="panel u272identity">'+(S.club?crest18(identity18()):portrait(p))+'<div class="grow"><h2>'+esc(S.club?S.club.name:p.name)+'</h2><small>'+(S.club?TIERS14[cp14().tier]+'级俱乐部 · '+ps.length+'名球员':eventName(p.gender)+' · '+p.age+'岁 · '+grade(p))+'</small></div><div class="u272actions">'+(S.club?detailButton272("俱乐部资料","clubinfo")+action272("队徽球衣","go('brand')"):action272("球员档案","go('player')"))+'</div></section><div class="u272homeGrid"><section class="panel"><div class="between"><h2>下一站</h2>'+detailButton272("近期赛程","schedule")+'</div>'+(e?'<div class="u272event"><b>'+esc(e.name)+'</b><small>'+fmtWeek(e.week)+' · '+esc(e.status)+'</small>'+action272("赛事中心","managerEvent200("+JSON.stringify(e.kind)+","+JSON.stringify(e.id||"")+")","small primary")+'</div>':'<p class="muted">暂无比赛</p>')+'<div class="u272line"><span>经理提醒</span><b>'+esc(issue.join(" · ")||"暂无紧急事项")+'</b></div></section><section class="panel"><div class="between"><h2>'+(S.club?"经营速览":"训练速览")+'</h2>'+action272(S.club?"经营中心":"训练计划",S.club?"go('business')":"go('training')")+'</div>'+ui271Rows(S.club?[["固定周净额",money(q.net)],["粉丝",business16().fans],["团体阵容",Object.keys(line14()).length+"/5"]]:[["综合技术",avg(p).toFixed(1)],["本周训练",Object.values(S.plan).reduce((a,b)=>a+b,0)+"/5日"],["上次成长",last?fmtDelta(last.gain):"尚无"]])+'</section><section class="panel u272full"><div class="between"><h2>球员状态</h2>'+action272("全部球员",S.club?"go('roster')":"go('player')")+'</div>'+status+'</section></div><div class="u272toolbar"><span class="muted">'+(S.club?'最近动态 '+(S.club.news.length?esc(S.club.news[0].text):"暂无"):growth?"最近训练 "+fmtWeek(growth.week)+" · "+fmtDelta(growth.after-growth.before):"首冠后开启俱乐部生涯")+'</span>'+detailButton272("动态记录","news")+'</div></div>'}
 (function installU272(){let base={training:trainingPage,row:row1995,render,refresh:refreshRow1995};homePage=home272;trainingPage=function(){if(!S.club)return founderTraining272();let out=base.training();return out.replace(/<details class="trainHistory1995">[\s\S]*?<\/details>/g,"").replace('<div class="trainToolbar1995">','<div class="u272toolbar u272teamToolbar">'+detailButton272("上周记录","history")+detailButton272("训练说明","help")+'</div><div class="trainToolbar1995">')};
 row1995=function(p,competition,locked){let out=base.row(p,competition,locked);return out.replace(/<details class="trainDetail1995">[\s\S]*?<\/details>/, "").replace(/(<div class="trainRec1995">[\s\S]*?)(<\/div>)/,(_,a,b)=>a+detailButton272("培养 / 成长","clubtrain",p.id)+b)};
-refreshRow1995=function(p){base.refresh(p);refreshDetail272()};render=function(){base.render();DETAIL272=null;let main=document.getElementById("main");if(!S||!main)return;if(view==="home"){let guide=main.querySelector(".guide19:not(.warn19)");if(guide){guide.classList.add("u272guide");guide.querySelector(".steps19")?.remove();let text=guide.querySelector(":scope > p");if(text){let b=document.createElement("button");b.type="button";b.className="small";b.textContent="本步说明";b.onclick=()=>openUI271("popover","生涯引导",'<p>'+esc(text.textContent)+'</p>',b);text.replaceWith(b)}}}if(view==="training"&&S.club)main.classList.add("u272teamTrain")};
+refreshRow1995=function(p){base.refresh(p);refreshDetail272()};render=function(){base.render();DETAIL272=null;let main=document.getElementById("main");if(!S||!main)return;if(view==="home"){let guide=main.querySelector(".guide19:not(.warn19)");if(guide){guide.classList.add("u272guide");guide.querySelector(".steps19")?.remove();let text=guide.querySelector(":scope > p");if(text){let b=document.createElement("button");b.type="button";b.className="small";b.textContent="本步说明";b.onclick=()=>openUI271("popover","生涯引导",'<p>'+esc(text.textContent)+'</p>',b);text.replaceWith(b)}}}if(view==="training"&&S.club){main.classList.add("u272teamTrain");compactTraining322(main)}};
 })();
 let foundTab272="basic";
 function setFoundTab272(k){if(!["basic","crest","kit"].includes(k))return;foundTab272=k;for(let el of document.querySelectorAll("[data-found272]"))el.hidden=el.dataset.found272!==k;for(let el of document.querySelectorAll("[data-tab272]")){let active=el.dataset.tab272===k;el.classList.toggle("active",active);el.setAttribute("aria-pressed",String(active))}}
@@ -4899,6 +4908,39 @@ const worldBase276=worldPage17;
 worldPage17=function(){let html=worldBase276();if(life17()?.tab!=="honours")return html;let a=life17().aiLegends275||[];let content='<details class="detail94"><summary>国际羽坛退役名将 · '+a.length+' 位</summary><div class="tablewrap"><table><thead><tr><th>球员</th><th>退役年龄</th><th>冠军</th><th>巅峰能力</th><th>退役时间</th></tr></thead><tbody>'+a.map(p=>'<tr><td>'+flag219(p.country)+' '+esc(p.name)+'</td><td>'+p.age+'</td><td>'+p.trophies+'</td><td>'+p.peak+'</td><td>'+fmtWeek(p.week)+'</td></tr>').join("")+'</tbody></table></div></details>';return html.replace(/<\/div>$/,""+panel("国际羽坛名人堂",a.length?content:'<p class="muted">尚无已归档的退役名将。</p>',"full")+"</div>")};
 
 
+/* V3.2.2: read-only UI status for the current queue position. */
+function eventPhase322(event,match,active){
+ if(!active)return {key:'queued',label:'下一项目待开始',active:false};
+ if(event.done||event.finished)return {key:'completed',label:'项目已结束待确认',active:true};
+ if(match?.phase==='live')return {key:'live',label:'比赛进行中',active:true};
+ if(match?.phase==='done')return {key:'match-finished',label:'本场赛果待确认',active:true};
+ if(match?.phase==='break')return {key:'interval',label:'比赛局间',active:true};
+ if(match?.phase==='pre')return {key:'preparing',label:'赛前准备',active:true};
+ const round=Number(event.round)||0,index=Number(event.index)||0;
+ return {key:'ready',label:round||index?'下一场待开始':'下一项目待开始',active:true};
+}
+function compactTraining322(main){
+ const board=main.querySelector(".trainBoard1995"),tools=board?.querySelector(".trainToolbar1995");
+ const apply=tools?.querySelector("button[onclick='recommendAll1995()']");
+ if(!apply)return;
+ apply.classList.add("m322TrainApply");apply.textContent="按建议安排全队";
+ apply.setAttribute("onclick","applyTeamTraining322()");
+ const status=document.createElement("p");status.className="m322TrainStatus";status.setAttribute("role","status");
+ tools.after(status);
+ const related=[board.querySelector("#trainSchedule215"),board.querySelector(".u272teamToolbar")].filter(Boolean);
+ if(related.length){
+  const detail=document.createElement("details"),label=document.createElement("summary");
+  detail.className="m322TrainingDetails m322Disclosure";label.textContent="备赛、记录与训练说明";
+  detail.append(label,...related);status.after(detail);
+ }
+}
+function applyTeamTraining322(){
+ if(busy())return;
+ const saved=recommendAll1995();
+ const status=document.querySelector(".m322TrainStatus");
+ if(status){status.toggleAttribute("data-failed",!saved);status.textContent=saved?"训练计划已保存":"训练计划暂未保存，请重试。"}
+}
+
 /* M1: runtime shell and non-destructive environment diagnostics. */
 const M1PORTRAIT="(max-width:730px) and (orientation:portrait)";
 function mobileMode280(w,h,standalone,touch){return (standalone?"主屏幕独立运行": "浏览器页面")+" · "+(w<=730&&h>=w?"手机竖屏":touch&&h<=500&&w>h?"手机横屏":"宽屏布局")}
@@ -4941,15 +4983,14 @@ function homeAlerts281(ps,q,b){
  if(exp)alerts.push(exp+"份球员合约即将到期");if(due)alerts.push(due+"份商业合约即将到期")}
  return alerts
 }
-function homeMetric281(label,value,danger=false){return '<div><small>'+esc(label)+'</small><b'+(danger?' class="m2Danger"':'')+'>'+esc(value)+'</b></div>'}
 function homeButton281(label,cmd,primary=false){return action272(label,cmd,"small m2Link"+(primary?" primary":""))}
 function homeEvent281(e,club){
  if(!e)return '<div class="m2Card"><small>下一站</small><h2>暂无比赛</h2>'+homeButton281("赛事中心","go('events')")+'</div>';
- let running=["进行中","待确认赛果"].includes(e.status),registered=e.count>0,action=running?"继续赛事":registered?"查看报名":club?"查看／报名":"立即报名";
- let cmd=running?"go('events')":club?"managerEvent200("+JSON.stringify(e.kind)+","+JSON.stringify(e.id||"")+")":registered?"go('events')":"toggleEntry()";
- let meta=fmtWeek(e.week)+" · "+e.status+(e.week===S.week&&!running?" · 本周开赛":"");
+ let running=!!e.phase?.active,registered=e.count>0,action=running?e.phase.key==='completed'?"查看赛果":S.match?"返回比赛":"进入赛事":registered?"查看报名":club?"查看／报名":"立即报名";
+ let cmd=running?(S.match?"go('match')":"go('events')"):club?"managerEvent200("+JSON.stringify(e.kind)+","+JSON.stringify(e.id||"")+")":registered?"go('events')":"toggleEntry()";
+ let meta=fmtWeek(e.week)+" · "+(e.phase?.label||e.status)+(e.week===S.week&&!running?" · 本周开赛":"");
  let prize=!club&&!running?nextEvent()?.prize:null;
- return '<div class="m2Card m2Event"><div><small>下一站 · '+esc(meta)+'</small><h2>'+esc(e.name)+'</h2>'+(prize!=null?'<small>冠军奖金 '+esc(money(prize))+'</small>':'')+'</div>'+homeButton281(action,cmd,true)+'<div class="m2Actions">'+homeButton281("近期赛程","detail272('schedule','',this)")+homeButton281("赛事中心","go('events')")+'</div></div>'
+ return '<div class="m2Card m2Event"><div><small>下一站 · '+esc(meta)+'</small><h2>'+esc(e.name)+'</h2>'+(prize!=null?'<small>冠军奖金 '+esc(money(prize))+'</small>':'')+'</div>'+homeButton281(action,cmd,true)+'<div class="m2Actions">'+homeButton281("近期赛程","detail272('schedule','',this)")+'</div></div>'
 }
 function homeStatus281(p){
  let f=Math.round(p.fitness),form=Math.round(p.form),label=p.injury>0?"康复 "+p.injury+"周":"体能 "+f+"%";
@@ -4957,15 +4998,23 @@ function homeStatus281(p){
 }
 function openHomePlayer281(id){if(S.club&&playerBy(id)){S.club.selected=id;save()}go("player")}
 function mobileHome281(){
- let club=!!S.club,p=S.player,ps=club?activeRoster():[p],e=window.scheduleChecks215.headerEvent(),q=club?budget16():null,b=club?business16():null,alerts=homeAlerts281(ps,q,b),last=S.weekly?.[0],growth=S.growthV2?.[p.id]?.at(-1);
- let identity='<div class="m2Identity">'+(club?crest18(identity18()):portrait(p))+'<div><h2>'+esc(club?"俱乐部概况":p.name)+'</h2><small>'+esc(club?TIERS14[cp14().tier]+"级 · "+ps.length+"名球员":eventName(p.gender)+" · "+p.age+"岁 · "+grade(p))+'</small></div>'+homeButton281(club?"俱乐部资料":"球员档案",club?"detail272('clubinfo','',this)":"go('player')")+'</div>';
- let metrics=club?homeMetric281("固定周净额",money(q.net),q.net<0)+homeMetric281("粉丝",b.fans)+homeMetric281("团体阵容",Object.keys(line14()).length+"/5"):homeMetric281("体能",Math.round(p.fitness)+"%",p.fitness<65)+homeMetric281("竞技状态",Math.round(p.form)+"%")+homeMetric281("综合技术",avg(p).toFixed(1));
- let info='<div class="m2Card">'+identity+'<div class="m2Metrics">'+metrics+'</div>'+(club?'<div class="m2Actions" style="display:flex;gap:6px;margin-top:7px">'+homeButton281("队徽球衣","go('brand')")+homeButton281("经营中心","go('business')")+'</div>':'')+'</div>';
- let warning=alerts.length?'<div class="m2Alert"><b>经理提醒</b><p>'+esc(alerts.join(" · "))+'</p></div>':'';
- let sorted=ps.slice().sort((a,b)=>Number(!!b.injury)-Number(!!a.injury)||a.fitness-b.fitness||a.name.localeCompare(b.name));
- let status=club?'<div class="m2Card"><div class="m2SectionHead"><h2>球员状态 · '+ps.length+'人</h2>'+homeButton281("全部阵容","go('roster')")+'</div>'+sorted.slice(0,6).map(homeStatus281).join("")+(ps.length>6?'<small>优先显示需关注球员，另有 '+(ps.length-6)+' 人可在阵容查看。</small>':'')+'</div>':'<div class="m2Card m2CompactLine"><div><b>本周训练 '+Object.values(S.plan).reduce((a,b)=>a+b,0)+'/5 日</b><small>上次成长 '+esc(last?fmtDelta(last.gain):"尚无")+'</small></div>'+homeButton281("调整训练","go('training')")+'</div>';
- let recent=club?(S.club.news?.[0]?.text||"暂无动态"):growth?"最近训练 "+fmtWeek(growth.week)+" · "+fmtDelta(growth.after-growth.before):"首冠后开启俱乐部生涯";
- return '<div class="m2PortraitHome">'+info+homeEvent281(e,club)+warning+status+'<div class="m2Footer"><span class="muted">'+esc(recent)+'</span>'+homeButton281("动态记录","detail272('news','',this)")+'</div></div>'
+ const p=S.player,club=!!S.club,ps=club?activeRoster():[p],event=window.scheduleChecks215.headerEvent();
+ const alerts=homeAlerts281(ps,club?budget16():null,club?business16():null);
+ const actions=event?.phase?.active?'':(club?progressClub():progressButton());
+ const notice=alerts.length?'<section class="m322Attention"><h2>需要处理 <span>'+alerts.length+'</span></h2><ul>'+
+  alerts.map(label=>{const action=/收支|商业/.test(label)?['查看经营','business']:/合约/.test(label)?
+   ['查看阵容','roster']:['查看训练','training'];
+   return '<li><span>'+esc(label)+'</span>'+homeButton281(action[0],"go('"+action[1]+"')")+'</li>'
+  }).join('')+'</ul></section>':'';
+ const summary=club?ps.length+'名球员 · '+TIERS14[cp14().tier]+'级':eventName(p.gender)+' · '+grade(p);
+ return '<div class="m2PortraitHome" data-mobile322>'+
+  '<div class="m322Action">'+homeEvent281(event,club)+actions+'</div>'+notice+
+  '<details class="m322Disclosure"><summary>球队与球员 <small>'+esc(summary)+'</small></summary>'+
+  ps.slice(0,6).map(homeStatus281).join('')+
+  '<div class="m322Links">'+homeButton281(club?"全部阵容":"球员档案",club?"go('roster')":"go('player')")+
+  (club?homeButton281("俱乐部资料","detail272('clubinfo','',this)"):'')+
+  homeButton281("我的荣誉","openUI271('inspector','我的荣誉',honourPanel256,this)")+
+  homeButton281("动态记录","detail272('news','',this)")+'</div></details></div>'
 }
 let m8GuideOwner=null,m8GuideOpen=false;
 function guidePreference287(owner){if(m8GuideOwner!==owner){m8GuideOwner=owner;m8GuideOpen=false}return m8GuideOpen}
@@ -5018,6 +5067,11 @@ function decorateProfile282(main,p){
  let tabs=document.createElement("div");tabs.className="m3Tabs";tabs.setAttribute("role","group");tabs.setAttribute("aria-label","球员档案分类");
  for(let [k,label] of [["ability","能力"],["growth","成长"],["career","生涯"],["honours","荣誉"]]){let b=document.createElement("button");b.type="button";b.dataset.m3Tab=k;b.textContent=label;b.onclick=()=>setProfileTab282(k);tabs.append(b)}
  overview.before(tabs);
+ const summary=document.createElement("dl");summary.className="m322ProfileVitals";
+ const current=[...main.querySelectorAll(".rank260values > div:first-child > b")].map(x=>Number(x.textContent.slice(1))).filter(n=>n>0);
+ const vitals=[["能力",grade(p)],["体能",p.injury?"康复 "+p.injury+" 周":Math.round(p.fitness)+"%"],
+  ["状态",Math.round(p.form)+"%"],["当前最佳排名",current.length?"#"+Math.min(...current):"暂无"]];
+ summary.innerHTML=vitals.map(([k,v])=>"<div><dt>"+k+"</dt><dd>"+esc(v)+"</dd></div>").join("");head.after(summary);
  let host=document.createElement("section");host.className="panel m3RankHost";host.dataset.m3Pane="career";host.hidden=true;overview.before(host);
  overview.classList.add("m3ProfileOverview");overview.dataset.m3Pane="ability growth career";
  for(let b of overview.querySelectorAll(".u273profileActions button"))b.dataset.m3Pane=profileActionGroup282(b.textContent);
@@ -5025,9 +5079,16 @@ function decorateProfile282(main,p){
  syncProfile282(main);setProfileTab282(m3ProfileTab);
 }
 function syncRoster282(main){
- let units=main.querySelector(".sq201units"),list=main.querySelector("#sq201roster")?.closest("section.panel");if(!units||!list)return;
- if(window.matchMedia(M1PORTRAIT).matches){if(units.nextElementSibling!==list)list.before(units)}
- else if(list.nextElementSibling!==units)list.after(units)
+ const units=main.querySelector(".sq201units"),body=main.querySelector("#sq201roster"),list=body?.closest("section.panel");
+ if(!list)return;
+ if(units&&list.nextElementSibling!==units)list.after(units);
+ const filters=list.querySelector(".sq201filters"),existing=list.querySelector(".m322RosterFilters");
+ if(!filters)return;
+ if(!matchMedia(M1PORTRAIT).matches){if(existing)existing.replaceWith(filters);return}
+ if(existing)return;
+ const disclosure=document.createElement("details"),label=document.createElement("summary");
+ disclosure.className="m322RosterFilters m322Disclosure";label.textContent="搜索、筛选及排序";
+ body.before(disclosure);disclosure.append(label,filters);
 }
 const renderBase282=render;
 render=function(){renderBase282();if(!S)return;let main=document.getElementById("main");if(!main)return;if(view==="player")decorateProfile282(main,S.club?selectedP():S.player);if(view==="roster")syncRoster282(main)};

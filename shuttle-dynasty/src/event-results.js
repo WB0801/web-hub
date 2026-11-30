@@ -47,9 +47,10 @@ function eventResult321(event, own, validGames) {
   return { rounds, ownMatches:played, finished, outcome, elimination };
 }
 
-function resultCard321(match, round, category, own, participant, escape, flag) {
+function resultCard321(match, round, category, own, participant, escape, flag, advanced=false) {
   const status = { bye:'轮空晋级', withdrawn:'退赛',walkover:'弃权', pending:'待比赛' }[match.status] ||
     (match.computer ? '电脑赛果' : '');
+  const tone = advanced ? 'advance' : {bye:'bye',withdrawn:'withdrawn',walkover:'walkover'}[match.status] || 'standard';
   const sides = match.ids.map((id,side)=>{
     if (!id && match.status==='bye') return '';
     const person = id ? participant(id) : null;
@@ -71,12 +72,13 @@ function resultCard321(match, round, category, own, participant, escape, flag) {
     return '<div class="event321side'+(won?' event321winner':'')+'"><div class="event321identity">'+names+
       '<span class="event321markers">'+[
         Number.isInteger(person?.seed)&&person.seed>0?'<span aria-label="'+person.seed+' 号种子">#'+person.seed+'</span>':'',
-        label?'<span>'+label+'</span>':'',result?'<b>'+result+'</b>':''
+        label?'<span>'+label+'</span>':'',result?'<b>'+result+'</b>':'',
+        label&&advanced?'<span class="m322Advance">晋级</span>':''
       ].join('')+'</span></div>'+points+'</div>';
   }).join('');
   const missing = !match.games && match.status==='complete' ?
     '<p class="event321source">'+(Array.isArray(match.sets)?escape(match.sets.join('–'))+' 局 · ':'')+'逐局比分资料不可用</p>' : '';
-  return '<article class="event321card"><div class="event321cardHead"><span>'+escape(round)+' · '+
+  return '<article class="event321card" data-result-tone="'+tone+'"><div class="event321cardHead"><span>'+escape(round)+' · '+
     escape(category)+'</span>'+(status?'<span>'+status+'</span>':'')+'</div>'+sides+missing+'</article>';
 }
 
@@ -160,7 +162,8 @@ function eventPage321() {
   const own=eventPerson321(data,data.own);
   const names=own.members?.map(p=>p.name)||[own.name];
   const next=report.rounds[data.event.round]?.matches.find(m=>m.ids.includes(data.own)&&m.status==='pending');
-  const status=report.finished?'<div class="event321finish" data-result321 tabindex="-1"><div><small>我方成绩</small>'+
+  const tone=report.outcome==='冠军'?'title':['弃权','退赛'].includes(report.outcome)?'withdrawn':report.elimination?'out':'standard';
+  const status=report.finished?'<div class="event321finish" data-result-tone="'+tone+'" data-result321 tabindex="-1"><div><small>我方成绩</small>'+
     '<h2>'+esc(report.outcome)+'</h2></div><span>'+names.map(name=>'<span>'+esc(name)+'</span>').join('')+
     (report.elimination?'<small>淘汰轮次 · '+esc(report.elimination)+'</small>':'')+'</span></div>'+
     eventReceiptMarkup321(eventReceipt321(data),data.type):
@@ -185,8 +188,11 @@ function eventPage321() {
 }
 
 function eventBody321(data,report,mode) {
-  const card=(match, title)=>resultCard321(match,title,data.category,data.own,
-    id=>eventPerson321(data,id),esc,flag219);
+  const card=(match, title)=>{
+    const knockout=!data.event.group250||match.round>=3;
+    const advanced=knockout&&match.round<data.event.rounds.length-1&&match.status==='complete'&&match.winner===data.own;
+    return resultCard321(match,title,data.category,data.own,id=>eventPerson321(data,id),esc,flag219,advanced);
+  };
   if (mode==='own') return report.ownMatches.map(m=>card(m,report.rounds[m.round].title)).join('')||
     '<p class="event321source">暂无已完成的我方场次。</p>';
   if (mode==='all') return report.rounds.map(r=>{
