@@ -7,9 +7,11 @@ V3.1.3 把 SDZ250 源码抽成第一个可独立导入的模块。游戏仍从�
 | `src/game.template.html` | 游戏主体编辑入口。经典脚本内以构建标记指定编解码器和 Canvas 模块位置。 |
 | `src/sdz250.js` | UTF-8 编解码和 SDZ250 打包、解包的唯一生产源码。用显式导出供开发工具和测试导入。 |
 | `src/court-renderer.js` | 渲染帧封装、Canvas 生命周期、画笔及场馆缓存。以 `/* @build:court-renderer */` 插入到经典脚本启动前。当前继续复用同脚本中的历史视觉数学和常量。 |
+| `src/event-results.js` | 赛事结果投影、手机比分卡片、结算记录与逐场模拟编排。以 `/* @build:event-results */` 插入到经典脚本启动前，继续调用现有比赛和持久化入口。 |
+| `src/mobile-ui.css` | Mobile First 样式与赛事可读性规则。以 `/* @build:mobile-ui */` 内联到现有样式表之后，供缓存入口离线使用。 |
 | `tools/build.mjs` | 使用 Node 标准库校验输入，移除模块末尾导出声明，把函数原样插回指定位置。 |
 | `index.html` | 构建后提交的单页发布文件，维持现有 GitHub Pages 路径。 |
-| `build-manifest.json` | 同步提交的内容清单，按固定顺序记录三份输入和 HTML 产物的 SHA-256。 |
+| `build-manifest.json` | 同步提交的内容清单，按固定顺序记录五份输入和 HTML 产物的 SHA-256。 |
 
 ## 修改、构建和提交
 

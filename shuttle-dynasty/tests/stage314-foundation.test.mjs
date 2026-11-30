@@ -14,11 +14,9 @@ let inMemoryBuild;
 
 before(async () => {
   if (process.env.FOUND_TEST_TEMPLATE === '1') {
-    const [template, codec] = await Promise.all([
-      readFile(new URL('../src/game.template.html', import.meta.url), 'utf8'),
-      readFile(new URL('../src/sdz250.js', import.meta.url), 'utf8')
-    ]);
-    inMemoryBuild = renderGame(template, codec).html;
+    const files = ['game.template.html', 'sdz250.js', 'court-renderer.js', 'event-results.js', 'mobile-ui.css'];
+    const sources = await Promise.all(files.map(file => readFile(new URL('../src/' + file, import.meta.url), 'utf8')));
+    inMemoryBuild = renderGame(...sources).html;
   }
   await mkdir(evidence, { recursive: true });
   preview = await startPreview();

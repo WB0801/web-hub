@@ -11,10 +11,10 @@ import { launchBrowser } from './browser-driver.mjs';
 import { temporaryTLS } from './pwa-helpers.mjs';
 import { startPreview } from '../tools/preview.mjs';
 
-const previous = '81d264ad874463b803238262848c61ac9456b9f1';
-const oldVersion = '3.0.0', candidateVersion = '3.1.0', rollbackVersion = '3.1.1';
+const previous = 'a30287168d47661db5b8e3dc1d9b33f310356f71';
+const oldVersion = '3.1.0', candidateVersion = '3.1.1', rollbackVersion = '3.1.2';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const evidence = fileURLToPath(new URL('../.artifacts/stage310/upgrade/', import.meta.url));
+const evidence = fileURLToPath(new URL('../.artifacts/release-v311/upgrade/', import.meta.url));
 const hash = data => createHash('sha256').update(data).digest('hex');
 const gitFile = path => execFileSync('git', ['show', previous + ':shuttle-dynasty/' + path],
   { cwd:root, maxBuffer:4e6 });
@@ -72,7 +72,19 @@ async function checkUpdate(page) {
   return status(page);
 }
 
-test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练', { timeout:120000 }, async t => {
+async function enterFirstEvent(page) {
+  await page.getByRole('button',{name:'赛事',exact:true}).click();
+  await page.getByRole('button',{name:'报名赛事',exact:true}).click();
+  for (let i=0;i<3;i++) await page.getByRole('button',{name:/推进本周/}).first().click();
+}
+
+async function eventSnapshot(page) {
+  return page.evaluate(()=>({ week:S.week, seed:S.seed, cash:S.cash, tournament:S.tournament,
+    matches:S.player.matches, wins:S.player.wins, trophies:S.trophies,
+    saveVersion:readSave19(KEY)?.version }));
+}
+
+test('真实 HTTPS · 正式 V3.1.0 到 V3.1.1、整项目模拟、语音、混用与回退演练', { timeout:120000 }, async t => {
   await mkdir(evidence, { recursive:true });
   const dir = await mkdtemp(join(tmpdir(),'shuttle-release-'));
   let server, browser;
@@ -83,6 +95,8 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
   });
   const old = { html:gitFile('index.html'), sw:gitFile('sw.js') };
   const candidate = { html:await readFile(join(root,'index.html')), sw:await readFile(join(root,'sw.js')) };
+  assert.equal(/const VERSION='([^']+)'/.exec(old.html.toString())?.[1], oldVersion, 'published baseline version');
+  assert.equal(/CACHE='shuttle-dynasty-v([^']+)'/.exec(old.sw.toString())?.[1], oldVersion, 'published baseline worker version');
   assert.equal(/const VERSION='([^']+)'/.exec(candidate.html.toString())?.[1], candidateVersion, 'release candidate version');
   assert.equal(/CACHE='shuttle-dynasty-v([^']+)'/.exec(candidate.sw.toString())?.[1], candidateVersion, 'release worker version');
   const rollback = { html:old.html.toString().replaceAll(oldVersion,rollbackVersion),
@@ -104,13 +118,16 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
   const spki = new X509Certificate(cert).publicKey.export({format:'der',type:'spki'});
   server = await startPreview({ directory:dir,tls });
   browser = await launchBrowser({ trustedTestKey:createHash('sha256').update(spki).digest('base64') });
-  const main = await browser.newContext(), playing = await browser.newContext();
-  const page = await main.newPage(), stale = await main.newPage(), match = await playing.newPage();
+  const main = await browser.newContext(), playing = await browser.newContext(), competing = await browser.newContext();
+  const page = await main.newPage(), stale = await main.newPage(), match = await playing.newPage(),
+    event = await competing.newPage();
   const errors=[];
-  for (const p of [page,stale,match]) p.on('pageerror',e=>errors.push(e.message));
+  for (const p of [page,stale,match,event]) p.on('pageerror',e=>errors.push(e.message));
   const record={ browser:browser.version(), previous, originPath:new URL(server.url).pathname,
+    versions:{ old:oldVersion, candidate:candidateVersion, rollback:rollbackVersion },
     sourceSHA256:{ old:Object.fromEntries(Object.entries(old).map(([k,v])=>[k,hash(v)])),
-      candidate:Object.fromEntries(Object.entries(candidate).map(([k,v])=>[k,hash(v)])) } };
+      candidate:Object.fromEntries(Object.entries(candidate).map(([k,v])=>[k,hash(v)])),
+      rollback:Object.fromEntries(Object.entries(rollback).map(([k,v])=>[k,hash(v)])) } };
 
   await page.goto(server.url);
   assert.equal(await activeCache(page,oldVersion),'shuttle-dynasty-v'+oldVersion);
@@ -123,9 +140,7 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
   await activeCache(match,oldVersion);
   await career(match,'中断续赛审查');
   await match.evaluate(() => setAudio231('muted',true));
-  await match.getByRole('button',{name:'赛事',exact:true}).click();
-  await match.getByRole('button',{name:'报名赛事',exact:true}).click();
-  for (let i=0;i<3;i++) await match.getByRole('button',{name:/推进本周/}).first().click();
+  await enterFirstEvent(match);
   await match.getByRole('button',{name:/进入下一场/}).click();
   await match.getByRole('button',{name:'开始比赛',exact:true}).click();
   await match.locator('#quickbtn').click();
@@ -133,6 +148,15 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
   assert.ok(record.matchBefore.match.rallies>0);
   assert.equal(record.matchBefore.match.phase,'break');
   await shot(match,'01-old-match-break');
+
+  await event.goto(server.url);
+  await activeCache(event,oldVersion);
+  await career(event,'整项目升级审查');
+  await event.evaluate(()=>{ S.seed=310322; save(); });
+  await enterFirstEvent(event);
+  const eventBefore=await eventSnapshot(event);
+  assert.ok(eventBefore.tournament&&!eventBefore.tournament.finished);
+  assert.equal(eventBefore.saveVersion,oldVersion);
 
   await t.test('HTML 与 worker 的两种不同步顺序均不给出手动更新目标', async () => {
     await publish(old.html,candidate.sw);
@@ -172,6 +196,10 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
     assert.notEqual(record.upgraded.primary,record.old.primary);
     assert.equal(record.upgraded.recovery,record.old.recovery);
     await shot(page,'03-candidate-home');
+    assert.match(await page.title(),new RegExp('V'+candidateVersion.replaceAll('.','\\.')+'$'));
+    await page.getByRole('button',{name:'设置',exact:true}).click();
+    record.settingsVersion=await page.locator('.sdUpdateSettings289 b').textContent();
+    assert.equal(record.settingsVersion,'游戏版本 V'+candidateVersion);
   });
 
   await t.test('关闭旧比赛页面后由新版本恢复比赛，推进并离线重启', async () => {
@@ -197,30 +225,51 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
     await shot(resumed,'04-offline-match-resumed');
   });
 
-  await t.test('真实 V3.0.0 标签仍能写入，新标签停止提交并保留本页导出', async () => {
+  await t.test('旧生涯的待赛项目由新版整项模拟，离线重新打开仍显示原赛果', async () => {
+    await event.reload();
+    await activeCache(event,candidateVersion);
+    await continueGame(event);
+    assert.deepEqual(await eventSnapshot(event),eventBefore);
+    await event.getByRole('button',{name:'模拟整个项目',exact:true}).click();
+    const result=event.locator('#event321 [data-result321]');
+    await result.waitFor();
+    const resultText=await result.textContent();
+    const finished=await eventSnapshot(event);
+    assert.equal(finished.tournament.finished,true);
+    assert.equal(finished.week,eventBefore.week);
+    assert.ok(finished.matches>eventBefore.matches);
+    assert.equal(finished.saveVersion,candidateVersion);
+    assert.equal(await event.locator('.nextEvent262').getAttribute('data-event-phase322'),'completed');
+    await competing.setOffline(true);
+    await event.reload();
+    await continueGame(event);
+    await result.waitFor();
+    assert.deepEqual(await eventSnapshot(event),finished);
+    assert.equal(await result.textContent(),resultText);
+    record.event={ before:eventBefore, finished, resultText, offline:true };
+    await shot(event,'08-offline-event-result');
+  });
+
+  await t.test('旧版 V3.1.0 标签发现新版保存后停写并可导出，主档保持新版内容', async () => {
     assert.equal(await stale.evaluate(() => VERSION),oldVersion);
-    await page.evaluate(() => setIntensity('hard'));
     const newer=await snapshot(page);
-    await stale.evaluate(() => setIntensity('light'));
-    await page.locator('#saveConflict314').waitFor({state:'visible'});
-    const newerAfter=await snapshot(page);
-    const oldWrite=await snapshot(stale);
-    assert.equal(newerAfter.primary,oldWrite.primary);
-    assert.notEqual(newerAfter.primary,newer.primary);
-    assert.equal(newerAfter.intensity,'hard');
-    assert.equal(oldWrite.intensity,'light');
-    assert.equal(await page.evaluate(()=>save()),false);
-    assert.equal((await snapshot(page)).primary,oldWrite.primary);
-    const download=page.waitForEvent('download');
-    await page.locator('#saveConflict314').getByRole('button',{name:'导出本页进度'}).click();
+    const conflict=stale.locator('#saveConflict314');
+    await conflict.waitFor({state:'visible'});
+    const oldStale=await snapshot(stale);
+    assert.equal(oldStale.primary,newer.primary);
+    assert.equal(oldStale.intensity,record.old.intensity);
+    assert.equal(await stale.evaluate(()=>save()),false);
+    assert.deepEqual(await snapshot(page),newer);
+    const download=stale.waitForEvent('download');
+    await conflict.getByRole('button',{name:'导出本页进度'}).click();
     const copy=JSON.parse(await readFile(await (await download).path(),'utf8'));
-    assert.equal(copy.intensity,'hard');
-    record.mixed={ candidateBefore:newer, candidateAfter:newerAfter, oldWrite, exportedIntensity:copy.intensity };
-    await shot(page,'05-mixed-version-conflict');
+    assert.equal(copy.intensity,record.old.intensity);
+    record.mixed={ candidate:newer, oldStale, oldWriteRejected:true, exportedIntensity:copy.intensity };
+    await shot(stale,'05-mixed-version-conflict');
     await stale.close();
     await page.reload();
     await continueGame(page);
-    assert.equal((await snapshot(page)).intensity,'light');
+    assert.equal((await snapshot(page)).intensity,'hard');
   });
 
   await t.test('新版离线启动时四组真实语音从缓存解码并完成试听', async () => {
@@ -288,9 +337,20 @@ test('真实 HTTPS · 正式 V3.0.0 到 V3.1.0、语音、混用与回退演练'
       assert.deepEqual(after[key],before[key],key);
     }
     assert.equal(after.version,rollbackVersion);
-    assert.equal(await page.evaluate(() => typeof readCourtFrame315),'undefined');
+    assert.equal(await page.evaluate(() => typeof resultCard321),'undefined');
     record.rollback={ before,after, cache:await activeCache(page,rollbackVersion), offline:true };
     await shot(page,'06-offline-rollback');
+
+    if(record.event){
+      await competing.setOffline(false);
+      await event.reload();
+      await activeCache(event,rollbackVersion);
+      await continueGame(event);
+      const rolledEvent=await eventSnapshot(event);
+      assert.equal(await event.evaluate(()=>VERSION),rollbackVersion);
+      assert.deepEqual(rolledEvent,record.event.finished);
+      record.rollback.event=rolledEvent;
+    }
   });
   assert.deepEqual(errors,[]);
   await writeFile(join(evidence,'results.json'),JSON.stringify(record,null,2)+'\n');

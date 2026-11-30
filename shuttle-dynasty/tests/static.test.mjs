@@ -17,7 +17,7 @@ test('入口脚本语法、版本、清单和工作线程必需资源可达', as
   const version = /\bconst VERSION\s*=\s*['"]([\d.]+)['"]/.exec(html)[1];
   const pkg = JSON.parse(await source('package.json'));
   const lock = JSON.parse(await source('package-lock.json'));
-  assert.equal(version, '3.1.0');
+  assert.equal(version, '3.1.1');
   assert.deepEqual([pkg.version, lock.version, lock.packages[''].version], [version, version, version]);
   assert.ok(html.includes('Shuttle Dynasty V' + version + '</title>'));
   assert.ok(html.includes('class="version91">V' + version + '</small>'));

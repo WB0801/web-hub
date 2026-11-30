@@ -1,3 +1,5 @@
 index.html text eol=lf
 build-manifest.json text eol=lf
+manifest.webmanifest text eol=lf
+sw.js text eol=lf
 src/** text eol=lf
